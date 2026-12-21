@@ -2,6 +2,7 @@
 #include "PluginProcessor.h"
 #include <juce_audio_utils/juce_audio_utils.h>
 #include <atomic>
+#include <functional>
 #include <string>
 
 class MixAuraLookAndFeel : public juce::LookAndFeel_V4 {
@@ -9,6 +10,21 @@ public:
     MixAuraLookAndFeel();
     void drawRotarySlider(juce::Graphics&, int x, int y, int w, int h, float pos, float a0, float a1, juce::Slider&) override;
     static const juce::Colour accent, panel, background, text;
+};
+
+class LicenseGateComponent final : public juce::Component {
+public:
+    LicenseGateComponent();
+    void setStatus(const juce::String& message);
+    void setCredentials(const juce::String& gmail, const juce::String& key);
+    std::function<void(const juce::String&, const juce::String&)> onActivate;
+    void resized() override;
+    void paint(juce::Graphics& g) override;
+
+private:
+    juce::Label title, subtitle, status, footer;
+    juce::TextEditor gmailInput, keyInput;
+    juce::TextButton activateButton { "ATIVAR LICENÇA" };
 };
 
 class AutoTuneEditor : public juce::AudioProcessorEditor, private juce::Timer {
@@ -56,6 +72,7 @@ private:
     std::array<std::unique_ptr<ButtonAtt>, 12> noteAtts;
     juce::Label keyStatus, presetLabel;
     juce::ComboBox presetBox;
+    LicenseGateComponent licenseGate;
 
     int lastPreset = -1;
     int lastSyncedKey = -1, lastSyncedScale = -1;
