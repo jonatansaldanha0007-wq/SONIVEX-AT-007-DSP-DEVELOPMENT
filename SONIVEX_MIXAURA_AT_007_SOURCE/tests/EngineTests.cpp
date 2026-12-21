@@ -378,15 +378,12 @@ static void testTwentyThousandStressCases() {
     TuneEngine e;
     e.prepare(SR, QualityMode::LowLatency);
     constexpr int kCases = 20000;
-    constexpr int kBlockCases = 120;
     constexpr int kBlockSize = 320; // >= one analysis hop at 48 kHz
-    std::vector<float> block((size_t) kBlockSize);
+    std::vector<float> signal((size_t) kBlockSize);
     int scenarioChecks = 0;
     int finiteSamples = 0;
-    int fullBlockChecks = 0;
     double phase = 0.0;
 
-    // 20 mil atualizacoes reais de parametros, cada uma seguida por processamento.
     for (int i = 0; i < kCases; ++i) {
         EngineParams p;
         p.key = i % 12;
@@ -413,55 +410,31 @@ static void testTwentyThousandStressCases() {
             && p.tracking >= 0.0f && p.tracking <= 1.0f
             && (mask & 0xF000u) == 0;
 
+        // Cada combinacao e aplicada ao motor e processa um bloco completo,
+        // contendo ao menos um ciclo de analise em 48 kHz.
         e.setParams(p);
         const double f = 70.0 * std::pow(2.0, (double) (i % 36) / 12.0);
         const float amplitude = 0.04f + 0.18f * (float) (i % 97) / 96.0f;
-        phase += 6.283185307179586 * f / SR;
-        float sample = amplitude * (float) (std::sin(phase) + 0.22 * std::sin(2.0 * phase));
-        float* ch[1] = { &sample };
-        e.process(ch, 1, 1);
-        const bool finite = std::isfinite(sample) && std::abs(sample) < 2.0f;
-        if (finite) ++finiteSamples;
-        if (valid && finite) ++scenarioChecks;
-    }
-
-    // Mais 120 blocos completos: cada combinacao fica ativa durante pelo menos
-    // um ciclo de analise do detector, sem transformar o teste em horas de YIN.
-    for (int i = 0; i < kBlockCases; ++i) {
-        EngineParams p;
-        p.key = (i * 7) % 12;
-        p.scale = (ScaleType) (i % (int) ScaleType::NumScales);
-        p.retuneMs = (float) ((i * 29) % 401);
-        p.amount = (float) ((i * 31) % 101) / 100.0f;
-        p.flexTune = (float) ((i * 17) % 101) / 100.0f;
-        p.humanize = (float) ((i * 13) % 101) / 100.0f;
-        p.naturalVibrato = (float) ((i * 19) % 101) / 100.0f;
-        p.tracking = (float) ((i * 23) % 101) / 100.0f;
-        p.mode = (i % 2 == 0) ? CorrectionMode::HardTune : CorrectionMode::Natural;
-        p.enabledNotes = (uint16_t) (1u << (i % 12));
-        e.setParams(p);
-
-        const double f = 80.0 * std::pow(2.0, (double) (i % 30) / 12.0);
-        const float amplitude = 0.05f + 0.15f * (float) (i % 31) / 30.0f;
         for (int n = 0; n < kBlockSize; ++n) {
             phase += 6.283185307179586 * f / SR;
-            block[(size_t) n] = amplitude * (float) (std::sin(phase) + 0.22 * std::sin(2.0 * phase));
+            signal[(size_t) n] = amplitude * (float) (std::sin(phase) + 0.22 * std::sin(2.0 * phase));
         }
-        float* ch[1] = { block.data() };
+
+        float* ch[1] = { signal.data() };
         e.process(ch, 1, kBlockSize);
 
-        bool finite = true;
+        bool blockFinite = true;
         float peak = 0.0f;
-        for (float v : block) {
-            if (!std::isfinite(v)) finite = false;
-            else peak = std::max(peak, std::abs(v));
+        for (float v : signal) {
+            if (std::isfinite(v)) ++finiteSamples;
+            else blockFinite = false;
+            if (std::isfinite(v)) peak = std::max(peak, std::abs(v));
         }
-        if (finite && peak < 2.0f) ++fullBlockChecks;
+        if (valid && blockFinite && peak < 2.0f) ++scenarioChecks;
     }
 
-    check(scenarioChecks == kCases, "Stress: 20.000 atualizacoes DSP validas", scenarioChecks, "/20000");
-    check(finiteSamples == kCases, "Stress: 20.000 amostras de atualizacao finitas", finiteSamples, "amostras");
-    check(fullBlockChecks == kBlockCases, "Stress: 120 blocos completos sem NaN/estouro", fullBlockChecks, "/120");
+    check(scenarioChecks == kCases, "Stress: 20.000 combinacoes aplicadas ao DSP", scenarioChecks, "/20000");
+    check(finiteSamples == kCases * kBlockSize, "Stress DSP: todas as amostras finitas", finiteSamples, "amostras");
 }
 
 int main(int argc, char** argv) {
