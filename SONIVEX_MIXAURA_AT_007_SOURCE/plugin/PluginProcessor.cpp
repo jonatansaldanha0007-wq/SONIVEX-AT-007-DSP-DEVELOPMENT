@@ -51,6 +51,21 @@ AutoTuneProcessor::AutoTuneProcessor()
     autoKeyP = p(ParamIDs::autoKey); qualityP = p(ParamIDs::quality); bypassP = p(ParamIDs::bypass);
     scaleConfirmedP = p(ParamIDs::scaleConfirmed);
     for (int i = 0; i < 12; ++i) noteP[(size_t) i] = p(ParamIDs::note(i));
+
+    // Revalida credenciais salvas em segundo plano ao carregar o projeto no DAW,
+    // mesmo que a janela do plugin ainda nao tenha sido aberta.
+    if (licenseClient.hasStoredCredentials()) {
+        startupLicenseCheckRunning.store(true);
+        startupLicenseThread = std::thread([this] {
+            juce::String message;
+            licenseClient.validateStored(message);
+            startupLicenseCheckRunning.store(false);
+        });
+    }
+}
+
+AutoTuneProcessor::~AutoTuneProcessor() {
+    if (startupLicenseThread.joinable()) startupLicenseThread.join();
 }
 
 bool AutoTuneProcessor::isBusesLayoutSupported(const BusesLayout& layouts) const {
