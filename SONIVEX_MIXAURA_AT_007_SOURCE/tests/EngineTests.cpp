@@ -291,7 +291,7 @@ static void testSlide() {
 
 static void testClicksOnNoteChange() {
     TuneEngine e; e.prepare(SR, QualityMode::LowLatency);
-    EngineParams p; p.scale = ScaleType::Major; p.mode = CorrectionMode::HardTune; e.setParams(p);
+    EngineParams p; p.scale = ScaleType::Major; p.mode = CorrectionMode::HardTune; p.retuneMs = 0.0f; p.amount = 1.0f; p.flexTune = 0.0f; e.setParams(p);
     auto x = synthVoice(3.0, [](double t) { const int seq[] = { 60, 62, 64, 65, 67, 65, 64, 62 }; return seq[(int) (t / 0.375) % 8] + 0.35; });
     double inStep = 0; for (size_t i = 1; i < x.size(); ++i) inStep = std::max(inStep, (double) std::abs(x[i] - x[i - 1]));
     auto y = run(e, x);
