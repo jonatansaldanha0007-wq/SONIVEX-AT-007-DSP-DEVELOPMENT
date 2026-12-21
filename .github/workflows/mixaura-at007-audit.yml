@@ -1,0 +1,63 @@
+name: MixAura AT-007 audit and Windows VST3
+on:
+  push:
+    branches:
+      - audit-mixaura-at007-20261220
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linux-dsp-audit:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: SONIVEX_MIXAURA_AT_007_SOURCE
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Ninja
+        run: sudo apt-get update && sudo apt-get install -y ninja-build
+      - name: Configure exhaustive DSP tests
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DMIXAURA_BUILD_PLUGIN=OFF -DMIXAURA_ENABLE_SLOW_TESTS=ON
+      - name: Build all DSP test executables
+        run: cmake --build build --parallel 2
+      - name: Run complete CTest suite
+        run: ctest --test-dir build --output-on-failure
+      - name: Preserve detailed engine report
+        run: ./build/engine_tests | tee engine-tests.log
+      - name: Preserve preset regression report
+        run: ./build/robotic_regression_tests | tee preset-regression.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: MixAura-AT007-DSP-Audit-Reports
+          path: |
+            SONIVEX_MIXAURA_AT_007_SOURCE/engine-tests.log
+            SONIVEX_MIXAURA_AT_007_SOURCE/preset-regression.log
+            SONIVEX_MIXAURA_AT_007_SOURCE/build/Testing/Temporary/LastTest.log
+          if-no-files-found: warn
+
+  windows-x64-vst3:
+    needs: linux-dsp-audit
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: SONIVEX_MIXAURA_AT_007_SOURCE
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure JUCE 8.0.4 and Windows x64 VST3
+        run: cmake -S . -B build -G "Visual Studio 17 2022" -A x64 -DMIXAURA_BUILD_PLUGIN=ON -DMIXAURA_ENABLE_SLOW_TESTS=OFF
+      - name: Compile Windows x64 VST3
+        run: cmake --build build --config Release --target MixAuraAutoTune007_VST3 --parallel 2
+      - name: Verify VST3 bundle
+        shell: pwsh
+        run: |
+          $bundle = "build/MixAuraAutoTune007_artefacts/Release/VST3"
+          if (!(Test-Path $bundle)) { throw "VST3 bundle directory was not generated: $bundle" }
+          Get-ChildItem -Recurse $bundle | Select-Object FullName,Length
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SONIVEX-MixAura-AT-007-Windows-x64-VST3
+          path: SONIVEX_MIXAURA_AT_007_SOURCE/build/MixAuraAutoTune007_artefacts/Release/VST3/
+          if-no-files-found: error
