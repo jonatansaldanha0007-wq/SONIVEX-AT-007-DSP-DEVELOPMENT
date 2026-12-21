@@ -1,0 +1,64 @@
+[PASS] Deteccao F0 E2..A5: pior erro                         0.341 cents
+[PASS] Deteccao F0: erros de oitava                          0.000 frames
+[PASS] Correcao Natural: A3 +35c                             0.395 cents
+[PASS] Correcao Natural: E2 -40c (grave)                     0.667 cents
+[PASS] Correcao Hard Tune: A5 +45c (agudo)                   0.513 cents
+[PASS] Vibrato: centro corrigido p/ C4                       0.418 cents
+[PASS] Vibrato: profundidade pico-a-pico preservada         85.116 cents
+[PASS] Escala C maior: C#+20c -> D4                         62.001 midi
+[PASS] Nota E desabilitada: evita E4                        64.998 midi
+[PASS] Auto-Key: melodia em G maior -> G maior               7.000 key
+[PASS] Auto-Key: trocas apos confirmacao                     0.000 trocas
+[PASS] Auto-Key: confirma em menos de 3 s                    2.544 segundos
+[PASS] Auto-Key: sinal seco ate confirmar tonalidade         0.000 erro maximo
+[PASS] Silencio/ruido: sem explosao de nivel                 0.089 pico
+[PASS] 12 notas: cada nota isolada como destino             12.000 /12
+[PASS] 13 escalas x 3 tons: saida sempre na escala          39.000 /39
+[PASS] Slide G3->C4: sem saltos > 1.5 st entre frames        0.000 saltos
+[PASS] Troca de notas (Hard Tune): sem cliques (max delta / entrada)      0.978 x
+[PASS] Sessao de 60 s (Auto-Key aplicado): sem NaN/estouro      0.098 pico
+       preset                  erro(c)   degrau     pico oitava
+       (medicao da ENTRADA: 0 frames fora da faixa nas viradas de nota)
+       Auto-Tune Natural         14.88     0.99x    0.233      0
+       Auto-Tune Voz Natural     14.80     0.95x    0.233      0
+       Auto-Tune Suave           12.51     1.00x    0.233      0
+       Auto-Tune Equilibrado     10.33     1.00x    0.233      0
+       Auto-Tune Vocal Profissional    11.98     0.93x    0.233      0
+       Auto-Tune Forte            8.13     0.82x    0.233      0
+       Auto-Tune Rapido           8.42     0.92x    0.233      0
+       Auto-Tune Melodico         6.80     0.96x    0.233      0
+       Auto-Tune Pesado           5.23     0.88x    0.233      0
+       Auto-Tune Trap Pesado      4.36     0.90x    0.233      0
+       Auto-Tune Funk             7.76     0.84x    0.233      0
+       Auto-Tune Funk Melodico     9.34     1.00x    0.233      0
+       Auto-Tune Matue            5.19     0.81x    0.233      0
+       Auto-Tune Teto             5.73     0.88x    0.233      0
+       Auto-Tune WIU              7.31     0.99x    0.233      0
+       Auto-Tune Will             9.24     1.00x    0.233      0
+       Mix Aura Autotune 100%     4.61     0.96x    0.233      0
+       Auto-Tune Veigh            8.42     0.80x    0.233      0
+       Auto-Tune KayBlack        10.73     0.97x    0.233      0
+       Auto-Tune Orochi           9.43     1.00x    0.233      0
+       Auto-Tune Oruam            6.71     0.95x    0.233      0
+       Auto-Tune MC Cabelinho    12.76     0.96x    0.233      0
+       Auto-Tune L7NNON          12.23     0.98x    0.233      0
+       Auto-Tune Filipe Ret      14.01     1.00x    0.233      0
+       Auto-Tune MC Poze          5.58     0.88x    0.233      0
+       Auto-Tune Sidoka           5.23     0.99x    0.233      0
+       Auto-Tune TZ da Coronel     7.22     0.98x    0.233      0
+       Auto-Tune Xamã           15.27     0.95x    0.233      0
+       Auto-Tune Alee             8.55     0.78x    0.233      0
+       Auto-Tune Hungria         14.25     0.89x    0.233      0
+       Vibrato Natural Preservado    17.95     1.00x    0.233      0
+       Voz Natural Quase Sem Tune    20.40     1.00x    0.233      0
+       Vibrato Reduzido           8.06     0.98x    0.233      0
+       Vocal Pop Melodico        11.53     0.94x    0.233      0
+       Trap Melodico Suave       10.40     1.00x    0.233      0
+[PASS] Presets: todos sem NaN/clique/estouro/oitava         35.000 /35
+[PASS] Presets: Hard Trap corrige mais que Natural Vocal      4.360 cents
+[INFO] Baixa Latencia latencia = 1284 amostras (26.8 ms)  CPU estereo = 1.18% de 1 nucleo
+[INFO] Alta Qualidade latencia = 1924 amostras (40.1 ms)  CPU estereo = 3.74% de 1 nucleo
+[PASS] Stress: 20.000 combinacoes de parametros/escalas  20000.000 /20000
+[PASS] Stress DSP: saida finita em 20.000 amostras       20000.000 amostras
+
+TODOS OS TESTES PASSARAM (0 falha(s))

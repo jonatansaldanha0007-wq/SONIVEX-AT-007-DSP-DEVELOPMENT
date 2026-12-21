@@ -1,0 +1,9 @@
+SONIVEX AUDIO LABS — MixAura AT 007 Exclusive
+VALIDAÇÃO DA INTERFACE / CHAMA ANIMADA
+
+Verificações executadas: 180011
+Aprovadas: 180011
+Falhas: 0
+Cobertura: 11 verificações estruturais + 180.000 amostras de geometria de chama (1.000 frames x 3 camadas x 60 pontos).
+
+Nota: estas verificações validam invariantes geométricos e presença/integração do código; não equivalem a inspeção visual por screenshot, compilação JUCE/VST3 ou teste dentro do FL Studio.

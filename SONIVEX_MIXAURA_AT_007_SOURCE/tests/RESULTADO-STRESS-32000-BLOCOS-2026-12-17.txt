@@ -1,0 +1,11 @@
+STRESS DSP — EXECUÇÃO NOVA
+Compilador: g++ C++17 -O3 -Wall -Wextra -pedantic
+Arquivo: tests/stress_32000_blocks.cpp
+Taxas de amostragem: 44.1, 48, 88.2 e 96 kHz
+Blocos: 32.000 (8.000 por taxa)
+Amostras processadas: 512.000
+Canais: mono/estéreo alternados aleatoriamente
+Qualidade: alternância LIVE/STUDIO
+Parâmetros: variações pseudoaleatórias determinísticas
+Resultado: exit code 0; invalid=0; max_abs_peak=0.234934
+Limite: stress numérico de sinais de teste; não mede artefatos perceptuais nem valida host/hardware.

@@ -1,0 +1,35 @@
+MIX AURA AT 007 — CONTINUACAO DE REFINAMENTO
+Base: SONIVEX_MIXAURA_AT_007_REFINADO_FINAL_2026-12-17.zip
+Data: 2026-12-17
+
+TRABALHO REALIZADO NESTA RODADA
+- Revisao do motor TuneEngine, PSOLA, processador JUCE, controles LIVE/STUDIO,
+  detector visual e definicao dos presets.
+- Integrado ao CMake um alvo dedicado `stress_20000_blocks`, para que o teste
+  deterministico de stress possa ser reproduzido junto ao projeto.
+- Mantidos os arquivos e os 35 presets definidos em engine/Presets.h.
+- Nenhuma alteracao especulativa no algoritmo de afinação foi aplicada nesta
+  rodada: a bateria auditiva completa nao terminou dentro do limite de execucao,
+  e nao havia uma gravacao vocal seca fornecida para validacao perceptiva.
+
+TESTE EXECUTADO NESTA RODADA
+- Compilacao do motor DSP com g++ C++17 -O2: PASSOU.
+- Stress dedicado: 20.000 blocos / 320.000 amostras: PASSOU.
+- Amostras invalidas (NaN/Inf): 0.
+- Pico maximo observado no sinal sintetico do teste: 0.234977.
+- Tempo limite do teste abrangente EngineTests.cpp: excedido; NAO APROVADO.
+
+NAO EXECUTADO / NAO APROVADO
+- Build VST3/Standalone com JUCE.
+- Teste em FL Studio ou outro host.
+- Teste de interface de audio/ASIO e latencia fisica de ida e volta.
+- Comparacao auditiva com Waves Tune e teste com voz humana.
+- Avaliacao perceptiva de artefatos, formantes, consoantes, vibrato e slides.
+
+OBSERVACAO TECNICA
+Os testes sinteticos verificam estabilidade numerica e execucao do bloco, mas nao
+provam qualidade sonora profissional. A troca LIVE/STUDIO ocorre em processBlock
+no estado atual e chama setQuality/reset; a revisao identificou que reset limpa
+buffers extensos. Isso pode causar pico de CPU ao alternar modos e deve ser
+resolvido com uma estrategia de reset sem limpeza integral antes de certificar
+transicoes sem estalos. Nao foi alterado sem cobertura de regressao suficiente.

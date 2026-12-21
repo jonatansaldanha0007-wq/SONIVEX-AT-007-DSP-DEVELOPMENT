@@ -1,0 +1,20 @@
+MIX AURA AT 007 — CHAMA CIRCULAR INTERNA
+
+Alteracao:
+- Removida a chama decorativa da parte inferior do grafico de afinação.
+- Adicionado aro de fogo vetorial dentro do mostrador circular de deteccao de notas.
+- O efeito fica recortado pelo circulo do mostrador, atras das marcas e dos textos.
+- Tres camadas de contorno organico e pequenas linguas internas usam movimento continuo, lento e de baixa opacidade.
+- Animacao baseada em tempo monotônico e senoides combinadas; sem sprites, arquivos externos, aleatoriedade por frame ou alocacoes dinamicas no callback de audio.
+- O desenho ocorre na interface grafica, nao no thread de audio, e nao altera o DSP nem os parametros de afinação.
+
+Validacao geometrica offline:
+- 1.000 frames simulados a 30 fps.
+- 144 amostras por camada, 3 camadas.
+- Todos os raios permaneceram dentro do limite circular de 105 px.
+- Sem valores nao finitos.
+
+Limitacoes:
+- Testes do motor C++ existentes excederam o limite de execucao nesta sessao.
+- JUCE nao estava disponivel localmente para compilar o editor/VST3.
+- A fluidez final e a legibilidade precisam ser confirmadas no host (FL Studio) e em diferentes escalas de interface.

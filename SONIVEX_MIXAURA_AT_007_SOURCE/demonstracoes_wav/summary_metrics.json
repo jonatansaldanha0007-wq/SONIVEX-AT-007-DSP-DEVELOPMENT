@@ -1,0 +1,15 @@
+{
+  "wav_count": 142,
+  "render_count": 140,
+  "original_count": 2,
+  "nan_total": 0,
+  "inf_total": 0,
+  "max_peak": 0.5408935546875,
+  "max_sample_delta": 0.3087158203125,
+  "preset_count": 35,
+  "comparison_files": 30,
+  "old_median_pitch_cents_median": 12.154156673497596,
+  "new_median_pitch_cents_median": 8.289629268711707,
+  "median_pitch_improvement_pct": 31.795932112777315,
+  "sha256_presets": "fd07359193a20a885793d3e50ece10c6ed4d36c79feaf879ad9acb704781475c"
+}

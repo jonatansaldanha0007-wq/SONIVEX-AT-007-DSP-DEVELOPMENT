@@ -1,0 +1,19 @@
+CTEST — SONIVEX MIX AURA AT 007
+Data: 17/12/2026
+Configuração: Release / Linux x86_64 / MIXAURA_BUILD_PLUGIN=OFF
+
+1/3 robotic_regression: PASS
+35 presets x 4 sample rates x 2 qualidades = 280 casos; 1.000 trocas LIVE/STUDIO; 0 falhas.
+
+2/3 psola_boundary: PASS
+Latência usada: 2 * 960 + 4 = 1924 samples.
+Amostras finitas: 142076
+RMS: 0.150163
+Degrau máximo: 0.070063
+
+3/3 dsp_stress_20000_blocks: PASS
+20.000 blocos / 320.000 amostras; 0 NaN/Inf; pico absoluto 0.234977.
+
+Resumo: 100% dos 3 testes CTest rápidos passaram.
+A suíte extensa EngineTests foi executada separadamente, mas excedeu o limite de tempo da sessão após processar 24/35 presets. Não declarar a suíte extensa aprovada.
+O build VST3/Standalone não foi executado: JUCE não pôde ser baixado devido a falha de DNS para github.com.

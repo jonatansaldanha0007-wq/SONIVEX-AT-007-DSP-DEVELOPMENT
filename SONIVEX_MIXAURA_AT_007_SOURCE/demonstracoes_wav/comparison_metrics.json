@@ -1,0 +1,782 @@
+[
+  {
+    "voice": "voz_fina",
+    "preset_index": 1,
+    "preset_file": "voz_fina_01_Auto_Tune_Natural",
+    "quality": "LIVE",
+    "old": {
+      "median_cents": 18.734471643403694,
+      "p90_cents": 41.359178471282476,
+      "frames": 266,
+      "peak": 0.226898193359375,
+      "rms": 0.03398579906837667,
+      "max_delta": 0.060302734375,
+      "nan": 0,
+      "inf": 0
+    },
+    "new": {
+      "median_cents": 15.599292423518563,
+      "p90_cents": 37.24536228794193,
+      "frames": 266,
+      "peak": 0.22016382217407227,
+      "rms": 0.033442622942512934,
+      "max_delta": 0.05674409866333008,
+      "nan": 0,
+      "inf": 0
+    }
+  },
+  {
+    "voice": "voz_fina",
+    "preset_index": 1,
+    "preset_file": "voz_fina_01_Auto_Tune_Natural",
+    "quality": "STUDIO",
+    "old": {
+      "median_cents": 20.451723740134753,
+      "p90_cents": 42.181703214241544,
+      "frames": 267,
+      "peak": 0.226898193359375,
+      "rms": 0.033954233049211885,
+      "max_delta": 0.060302734375,
+      "nan": 0,
+      "inf": 0
+    },
+    "new": {
+      "median_cents": 20.780742858040213,
+      "p90_cents": 41.210436076631396,
+      "frames": 266,
+      "peak": 0.2193603515625,
+      "rms": 0.033525538268978756,
+      "max_delta": 0.05724656581878662,
+      "nan": 0,
+      "inf": 0
+    }
+  },
+  {
+    "voice": "voz_fina",
+    "preset_index": 3,
+    "preset_file": "voz_fina_03_Auto_Tune_Suave",
+    "quality": "LIVE",
+    "old": {
+      "median_cents": 20.072889264905314,
+      "p90_cents": 42.060396538145994,
+      "frames": 265,
+      "peak": 0.223297119140625,
+      "rms": 0.033966490917357685,
+      "max_delta": 0.060302734375,
+      "nan": 0,
+      "inf": 0
+    },
+    "new": {
+      "median_cents": 12.974273946806036,
+      "p90_cents": 34.298988808007635,
+      "frames": 266,
+      "peak": 0.2181912660598755,
+      "rms": 0.033501766173886414,
+      "max_delta": 0.05668485164642334,
+      "nan": 0,
+      "inf": 0
+    }
+  },
+  {
+    "voice": "voz_fina",
+    "preset_index": 3,
+    "preset_file": "voz_fina_03_Auto_Tune_Suave",
+    "quality": "STUDIO",
+    "old": {
+      "median_cents": 20.591370551981214,
+      "p90_cents": 41.718231291519885,
+      "frames": 267,
+      "peak": 0.22175216674804688,
+      "rms": 0.03398483943359285,
+      "max_delta": 0.060302734375,
+      "nan": 0,
+      "inf": 0
+    },
+    "new": {
+      "median_cents": 17.34870173305758,
+      "p90_cents": 39.21124189845777,
+      "frames": 266,
+      "peak": 0.21795761585235596,
+      "rms": 0.03348253412681885,
+      "max_delta": 0.05712783336639404,
+      "nan": 0,
+      "inf": 0
+    }
+  },
+  {
+    "voice": "voz_fina",
+    "preset_index": 6,
+    "preset_file": "voz_fina_06_Auto_Tune_Forte",
+    "quality": "LIVE",
+    "old": {
+      "median_cents": 16.778505885569217,
+      "p90_cents": 35.156578196225894,
+      "frames": 265,
+      "peak": 0.2193603515625,
+      "rms": 0.03389980760154466,
+      "max_delta": 0.060302734375,
+      "nan": 0,
+      "inf": 0
+    },
+    "new": {
+      "median_cents": 6.582463113073089,
+      "p90_cents": 29.10091137553934,
+      "frames": 266,
+      "peak": 0.21606063842773438,
+      "rms": 0.033171666388028626,
+      "max_delta": 0.05621504783630371,
+      "nan": 0,
+      "inf": 0
+    }
+  },
+  {
+    "voice": "voz_fina",
+    "preset_index": 6,
+    "preset_file": "voz_fina_06_Auto_Tune_Forte",
+    "quality": "STUDIO",
+    "old": {
+      "median_cents": 18.600051310831844,
+      "p90_cents": 39.62360175551325,
+      "frames": 267,
+      "peak": 0.2212374210357666,
+      "rms": 0.03400419727597049,
+      "max_delta": 0.056693434715270996,
+      "nan": 0,
+      "inf": 0
+    },
+    "new": {
+      "median_cents": 11.916700040889339,
+      "p90_cents": 36.62685479893753,
+      "frames": 267,
+      "peak": 0.2179340124130249,
+      "rms": 0.033552277636085266,
+      "max_delta": 0.05571746826171875,
+      "nan": 0,
+      "inf": 0
+    }
+  },
+  {
+    "voice": "voz_fina",
+    "preset_index": 9,
+    "preset_file": "voz_fina_09_Auto_Tune_Pesado",
+    "quality": "LIVE",
+    "old": {
+      "median_cents": 9.907853151031532,
+      "p90_cents": 31.029935973391787,
+      "frames": 265,
+      "peak": 0.21606063842773438,
+      "rms": 0.03386972609941236,
+      "max_delta": 0.05725276470184326,
+      "nan": 0,
+      "inf": 0
+    },
+    "new": {
+      "median_cents": 3.5558929997904443,
+      "p90_cents": 31.014820809999932,
+      "frames": 266,
+      "peak": 0.22177422046661377,
+      "rms": 0.03321275202035378,
+      "max_delta": 0.05618643760681152,
+      "nan": 0,
+      "inf": 0
+    }
+  },
+  {
+    "voice": "voz_fina",
+    "preset_index": 9,
+    "preset_file": "voz_fina_09_Auto_Tune_Pesado",
+    "quality": "STUDIO",
+    "old": {
+      "median_cents": 12.503923897284608,
+      "p90_cents": 35.96322427890783,
+      "frames": 267,
+      "peak": 0.21952009201049805,
+      "rms": 0.03394780338439095,
+      "max_delta": 0.05637073516845703,
+      "nan": 0,
+      "inf": 0
+    },
+    "new": {
+      "median_cents": 9.100761533608193,
+      "p90_cents": 35.326694935840806,
+      "frames": 267,
+      "peak": 0.2179340124130249,
+      "rms": 0.03346068929762828,
+      "max_delta": 0.05542778968811035,
+      "nan": 0,
+      "inf": 0
+    }
+  },
+  {
+    "voice": "voz_fina",
+    "preset_index": 10,
+    "preset_file": "voz_fina_10_Auto_Tune_Trap_Pesado",
+    "quality": "LIVE",
+    "old": {
+      "median_cents": 5.206847142710558,
+      "p90_cents": 27.48480550785672,
+      "frames": 267,
+      "peak": 0.22177422046661377,
+      "rms": 0.033927099124213524,
+      "max_delta": 0.060302734375,
+      "nan": 0,
+      "inf": 0
+    },
+    "new": {
+      "median_cents": 3.402402350392464,
+      "p90_cents": 32.101273782077584,
+      "frames": 265,
+      "peak": 0.22177422046661377,
+      "rms": 0.03310207326646443,
+      "max_delta": 0.060302734375,
+      "nan": 0,
+      "inf": 0
+    }
+  },
+  {
+    "voice": "voz_fina",
+    "preset_index": 10,
+    "preset_file": "voz_fina_10_Auto_Tune_Trap_Pesado",
+    "quality": "STUDIO",
+    "old": {
+      "median_cents": 10.345236019193749,
+      "p90_cents": 35.01042994214828,
+      "frames": 267,
+      "peak": 0.2179340124130249,
+      "rms": 0.03392949988947228,
+      "max_delta": 0.05515027046203613,
+      "nan": 0,
+      "inf": 0
+    },
+    "new": {
+      "median_cents": 7.962596755236007,
+      "p90_cents": 33.900178149003324,
+      "frames": 266,
+      "peak": 0.2193603515625,
+      "rms": 0.0334139453095875,
+      "max_delta": 0.055295467376708984,
+      "nan": 0,
+      "inf": 0
+    }
+  },
+  {
+    "voice": "voz_fina",
+    "preset_index": 13,
+    "preset_file": "voz_fina_13_Auto_Tune_Matue",
+    "quality": "LIVE",
+    "old": {
+      "median_cents": 8.086583292815419,
+      "p90_cents": 30.587215872260742,
+      "frames": 266,
+      "peak": 0.21606063842773438,
+      "rms": 0.03387573591018749,
+      "max_delta": 0.05721616744995117,
+      "nan": 0,
+      "inf": 0
+    },
+    "new": {
+      "median_cents": 4.417139843308249,
+      "p90_cents": 31.235757971691314,
+      "frames": 266,
+      "peak": 0.22177422046661377,
+      "rms": 0.03334602996757115,
+      "max_delta": 0.05621957778930664,
+      "nan": 0,
+      "inf": 0
+    }
+  },
+  {
+    "voice": "voz_fina",
+    "preset_index": 13,
+    "preset_file": "voz_fina_13_Auto_Tune_Matue",
+    "quality": "STUDIO",
+    "old": {
+      "median_cents": 11.804389449710584,
+      "p90_cents": 34.92493974148474,
+      "frames": 268,
+      "peak": 0.2179340124130249,
+      "rms": 0.033957594948998596,
+      "max_delta": 0.05643761157989502,
+      "nan": 0,
+      "inf": 0
+    },
+    "new": {
+      "median_cents": 9.362320814523173,
+      "p90_cents": 36.67313639555985,
+      "frames": 268,
+      "peak": 0.2179340124130249,
+      "rms": 0.03340347937143077,
+      "max_delta": 0.055295467376708984,
+      "nan": 0,
+      "inf": 0
+    }
+  },
+  {
+    "voice": "voz_fina",
+    "preset_index": 17,
+    "preset_file": "voz_fina_17_Mix_Aura_Autotune_100",
+    "quality": "LIVE",
+    "old": {
+      "median_cents": 5.379694549279179,
+      "p90_cents": 30.4795964728629,
+      "frames": 265,
+      "peak": 0.22123539447784424,
+      "rms": 0.0338578642962279,
+      "max_delta": 0.057373046875,
+      "nan": 0,
+      "inf": 0
+    },
+    "new": {
+      "median_cents": 3.1862117010859947,
+      "p90_cents": 31.02681437470252,
+      "frames": 265,
+      "peak": 0.22296857833862305,
+      "rms": 0.033309553494518605,
+      "max_delta": 0.05737292766571045,
+      "nan": 0,
+      "inf": 0
+    }
+  },
+  {
+    "voice": "voz_fina",
+    "preset_index": 17,
+    "preset_file": "voz_fina_17_Mix_Aura_Autotune_100",
+    "quality": "STUDIO",
+    "old": {
+      "median_cents": 10.792481892484318,
+      "p90_cents": 33.033563001822586,
+      "frames": 266,
+      "peak": 0.2183971405029297,
+      "rms": 0.03392197253928744,
+      "max_delta": 0.05501377582550049,
+      "nan": 0,
+      "inf": 0
+    },
+    "new": {
+      "median_cents": 8.616661782187407,
+      "p90_cents": 36.69655212132639,
+      "frames": 267,
+      "peak": 0.2193603515625,
+      "rms": 0.03310747294546856,
+      "max_delta": 0.054836273193359375,
+      "nan": 0,
+      "inf": 0
+    }
+  },
+  {
+    "voice": "voz_fina",
+    "preset_index": 35,
+    "preset_file": "voz_fina_35_Trap_Melodico_Suave",
+    "quality": "LIVE",
+    "old": {
+      "median_cents": 20.387257121855384,
+      "p90_cents": 40.67809504409716,
+      "frames": 266,
+      "peak": 0.22251451015472412,
+      "rms": 0.03398625433641867,
+      "max_delta": 0.05733358860015869,
+      "nan": 0,
+      "inf": 0
+    },
+    "new": {
+      "median_cents": 8.770240138377261,
+      "p90_cents": 33.72265719720602,
+      "frames": 266,
+      "peak": 0.21606063842773438,
+      "rms": 0.03322506322369404,
+      "max_delta": 0.05621504783630371,
+      "nan": 0,
+      "inf": 0
+    }
+  },
+  {
+    "voice": "voz_fina",
+    "preset_index": 35,
+    "preset_file": "voz_fina_35_Trap_Melodico_Suave",
+    "quality": "STUDIO",
+    "old": {
+      "median_cents": 20.62194318927908,
+      "p90_cents": 42.6160740138517,
+      "frames": 266,
+      "peak": 0.226898193359375,
+      "rms": 0.034000168860991026,
+      "max_delta": 0.05592668056488037,
+      "nan": 0,
+      "inf": 0
+    },
+    "new": {
+      "median_cents": 13.30877527295442,
+      "p90_cents": 35.411348591509864,
+      "frames": 267,
+      "peak": 0.2179340124130249,
+      "rms": 0.03343121895721053,
+      "max_delta": 0.05588197708129883,
+      "nan": 0,
+      "inf": 0
+    }
+  },
+  {
+    "voice": "projeto_novo",
+    "preset_index": 1,
+    "preset_file": "voz_projeto_trecho_31s_01_Auto_Tune_Natural",
+    "quality": "LIVE",
+    "old": {
+      "median_cents": 19.962697302822008,
+      "p90_cents": 42.09383699526491,
+      "frames": 704,
+      "peak": 0.5299496650695801,
+      "rms": 0.052200770101373625,
+      "max_delta": 0.3087158203125,
+      "nan": 0,
+      "inf": 0
+    },
+    "new": {
+      "median_cents": 12.45326040155419,
+      "p90_cents": 37.174480607611,
+      "frames": 703,
+      "peak": 0.5340492725372314,
+      "rms": 0.051424277153327,
+      "max_delta": 0.3087158203125,
+      "nan": 0,
+      "inf": 0
+    }
+  },
+  {
+    "voice": "projeto_novo",
+    "preset_index": 1,
+    "preset_file": "voz_projeto_trecho_31s_01_Auto_Tune_Natural",
+    "quality": "STUDIO",
+    "old": {
+      "median_cents": 19.14961015447716,
+      "p90_cents": 41.633839564766646,
+      "frames": 705,
+      "peak": 0.5245952606201172,
+      "rms": 0.051938215425082465,
+      "max_delta": 0.30871593952178955,
+      "nan": 0,
+      "inf": 0
+    },
+    "new": {
+      "median_cents": 12.954801062664245,
+      "p90_cents": 37.31014631887206,
+      "frames": 705,
+      "peak": 0.5029968023300171,
+      "rms": 0.051250329345778965,
+      "max_delta": 0.27312541007995605,
+      "nan": 0,
+      "inf": 0
+    }
+  },
+  {
+    "voice": "projeto_novo",
+    "preset_index": 3,
+    "preset_file": "voz_projeto_trecho_31s_03_Auto_Tune_Suave",
+    "quality": "LIVE",
+    "old": {
+      "median_cents": 17.72517905307396,
+      "p90_cents": 41.84352223613104,
+      "frames": 703,
+      "peak": 0.5324949026107788,
+      "rms": 0.05207470748394231,
+      "max_delta": 0.3087158203125,
+      "nan": 0,
+      "inf": 0
+    },
+    "new": {
+      "median_cents": 10.793560151596893,
+      "p90_cents": 34.68409355682838,
+      "frames": 699,
+      "peak": 0.5325653553009033,
+      "rms": 0.051337315191345746,
+      "max_delta": 0.3006802797317505,
+      "nan": 0,
+      "inf": 0
+    }
+  },
+  {
+    "voice": "projeto_novo",
+    "preset_index": 3,
+    "preset_file": "voz_projeto_trecho_31s_03_Auto_Tune_Suave",
+    "quality": "STUDIO",
+    "old": {
+      "median_cents": 18.98673207389976,
+      "p90_cents": 42.4542220410617,
+      "frames": 704,
+      "peak": 0.5063083171844482,
+      "rms": 0.05171891726711209,
+      "max_delta": 0.2998088598251343,
+      "nan": 0,
+      "inf": 0
+    },
+    "new": {
+      "median_cents": 11.836533659398185,
+      "p90_cents": 38.15521717514727,
+      "frames": 705,
+      "peak": 0.49704766273498535,
+      "rms": 0.05120167585080215,
+      "max_delta": 0.2716064453125,
+      "nan": 0,
+      "inf": 0
+    }
+  },
+  {
+    "voice": "projeto_novo",
+    "preset_index": 6,
+    "preset_file": "voz_projeto_trecho_31s_06_Auto_Tune_Forte",
+    "quality": "LIVE",
+    "old": {
+      "median_cents": 13.381611541542782,
+      "p90_cents": 39.73882929124528,
+      "frames": 701,
+      "peak": 0.5299631357192993,
+      "rms": 0.05190197283640537,
+      "max_delta": 0.3087158203125,
+      "nan": 0,
+      "inf": 0
+    },
+    "new": {
+      "median_cents": 6.197735622403755,
+      "p90_cents": 33.51937688074577,
+      "frames": 702,
+      "peak": 0.5122606754302979,
+      "rms": 0.051209421146522854,
+      "max_delta": 0.3087158203125,
+      "nan": 0,
+      "inf": 0
+    }
+  },
+  {
+    "voice": "projeto_novo",
+    "preset_index": 6,
+    "preset_file": "voz_projeto_trecho_31s_06_Auto_Tune_Forte",
+    "quality": "STUDIO",
+    "old": {
+      "median_cents": 15.023278726876299,
+      "p90_cents": 41.69792286707193,
+      "frames": 703,
+      "peak": 0.4976162910461426,
+      "rms": 0.05155557689063662,
+      "max_delta": 0.3087158203125,
+      "nan": 0,
+      "inf": 0
+    },
+    "new": {
+      "median_cents": 9.266467708893344,
+      "p90_cents": 35.412300090653105,
+      "frames": 704,
+      "peak": 0.4968022108078003,
+      "rms": 0.05102001392954025,
+      "max_delta": 0.2716064453125,
+      "nan": 0,
+      "inf": 0
+    }
+  },
+  {
+    "voice": "projeto_novo",
+    "preset_index": 9,
+    "preset_file": "voz_projeto_trecho_31s_09_Auto_Tune_Pesado",
+    "quality": "LIVE",
+    "old": {
+      "median_cents": 7.205785944672272,
+      "p90_cents": 35.84335336736581,
+      "frames": 704,
+      "peak": 0.5363610982894897,
+      "rms": 0.05145625671724369,
+      "max_delta": 0.3087158203125,
+      "nan": 0,
+      "inf": 0
+    },
+    "new": {
+      "median_cents": 3.6945590572216247,
+      "p90_cents": 34.43333352642668,
+      "frames": 701,
+      "peak": 0.5043418407440186,
+      "rms": 0.05078143488248056,
+      "max_delta": 0.2981032133102417,
+      "nan": 0,
+      "inf": 0
+    }
+  },
+  {
+    "voice": "projeto_novo",
+    "preset_index": 9,
+    "preset_file": "voz_projeto_trecho_31s_09_Auto_Tune_Pesado",
+    "quality": "STUDIO",
+    "old": {
+      "median_cents": 10.67499830487435,
+      "p90_cents": 38.111927558345826,
+      "frames": 705,
+      "peak": 0.4968022108078003,
+      "rms": 0.05131654938650775,
+      "max_delta": 0.3076111078262329,
+      "nan": 0,
+      "inf": 0
+    },
+    "new": {
+      "median_cents": 6.048289896384418,
+      "p90_cents": 33.56432986790458,
+      "frames": 702,
+      "peak": 0.4976162910461426,
+      "rms": 0.05090155501182077,
+      "max_delta": 0.3022181987762451,
+      "nan": 0,
+      "inf": 0
+    }
+  },
+  {
+    "voice": "projeto_novo",
+    "preset_index": 10,
+    "preset_file": "voz_projeto_trecho_31s_10_Auto_Tune_Trap_Pesado",
+    "quality": "LIVE",
+    "old": {
+      "median_cents": 4.035266140000715,
+      "p90_cents": 34.45301807373114,
+      "frames": 703,
+      "peak": 0.540084958076477,
+      "rms": 0.05132374636624073,
+      "max_delta": 0.2921086549758911,
+      "nan": 0,
+      "inf": 0
+    },
+    "new": {
+      "median_cents": 3.710690083244117,
+      "p90_cents": 30.260742147111873,
+      "frames": 699,
+      "peak": 0.5274871587753296,
+      "rms": 0.051154446644649625,
+      "max_delta": 0.2960261106491089,
+      "nan": 0,
+      "inf": 0
+    }
+  },
+  {
+    "voice": "projeto_novo",
+    "preset_index": 10,
+    "preset_file": "voz_projeto_trecho_31s_10_Auto_Tune_Trap_Pesado",
+    "quality": "STUDIO",
+    "old": {
+      "median_cents": 7.41571477831009,
+      "p90_cents": 35.95516757442639,
+      "frames": 704,
+      "peak": 0.5408935546875,
+      "rms": 0.051357228040142554,
+      "max_delta": 0.30869245529174805,
+      "nan": 0,
+      "inf": 0
+    },
+    "new": {
+      "median_cents": 4.811222756528366,
+      "p90_cents": 35.31097039784279,
+      "frames": 704,
+      "peak": 0.5408935546875,
+      "rms": 0.05092394877491849,
+      "max_delta": 0.2992227077484131,
+      "nan": 0,
+      "inf": 0
+    }
+  },
+  {
+    "voice": "projeto_novo",
+    "preset_index": 13,
+    "preset_file": "voz_projeto_trecho_31s_13_Auto_Tune_Matue",
+    "quality": "LIVE",
+    "old": {
+      "median_cents": 6.396474905091765,
+      "p90_cents": 33.728301456896624,
+      "frames": 703,
+      "peak": 0.5400902032852173,
+      "rms": 0.05140951170298413,
+      "max_delta": 0.3087158203125,
+      "nan": 0,
+      "inf": 0
+    },
+    "new": {
+      "median_cents": 3.704948698413091,
+      "p90_cents": 32.46841826709613,
+      "frames": 700,
+      "peak": 0.5186257362365723,
+      "rms": 0.05119745160559748,
+      "max_delta": 0.30786919593811035,
+      "nan": 0,
+      "inf": 0
+    }
+  },
+  {
+    "voice": "projeto_novo",
+    "preset_index": 13,
+    "preset_file": "voz_projeto_trecho_31s_13_Auto_Tune_Matue",
+    "quality": "STUDIO",
+    "old": {
+      "median_cents": 8.865269559728262,
+      "p90_cents": 37.22464426753504,
+      "frames": 705,
+      "peak": 0.5408935546875,
+      "rms": 0.05146778969457405,
+      "max_delta": 0.3084295988082886,
+      "nan": 0,
+      "inf": 0
+    },
+    "new": {
+      "median_cents": 6.8699251696735075,
+      "p90_cents": 33.45595502240855,
+      "frames": 703,
+      "peak": 0.5408935546875,
+      "rms": 0.05097647919188358,
+      "max_delta": 0.3060353994369507,
+      "nan": 0,
+      "inf": 0
+    }
+  },
+  {
+    "voice": "projeto_novo",
+    "preset_index": 17,
+    "preset_file": "voz_projeto_trecho_31s_17_Mix_Aura_Autotune_100",
+    "quality": "LIVE",
+    "old": {
+      "median_cents": 4.569751927481747,
+      "p90_cents": 34.39515480874892,
+      "frames": 704,
+      "peak": 0.5393953323364258,
+      "rms": 0.051108132699335417,
+      "max_delta": 0.29752564430236816,
+      "nan": 0,
+      "inf": 0
+    },
+    "new": {
+      "median_cents": 3.8673200832441523,
+      "p90_cents": 33.1890800708912,
+      "frames": 702,
+      "peak": 0.5184658765792847,
+      "rms": 0.050826291319040706,
+      "max_delta": 0.30147504806518555,
+      "nan": 0,
+      "inf": 0
+    }
+  },
+  {
+    "voice": "projeto_novo",
+    "preset_index": 17,
+    "preset_file": "voz_projeto_trecho_31s_17_Mix_Aura_Autotune_100",
+    "quality": "STUDIO",
+    "old": {
+      "median_cents": 9.971566484863104,
+      "p90_cents": 35.348113881077694,
+      "frames": 705,
+      "peak": 0.53600013256073,
+      "rms": 0.05104283026747281,
+      "max_delta": 0.298431396484375,
+      "nan": 0,
+      "inf": 0
+    },
+    "new": {
+      "median_cents": 7.328612692569081,
+      "p90_cents": 34.721120607892175,
+      "frames": 704,
+      "peak": 0.5244272947311401,
+      "rms": 0.05105760373143218,
+      "max_delta": 0.30294716358184814,
+      "nan": 0,
+      "inf": 0
+    }
+  }
+]

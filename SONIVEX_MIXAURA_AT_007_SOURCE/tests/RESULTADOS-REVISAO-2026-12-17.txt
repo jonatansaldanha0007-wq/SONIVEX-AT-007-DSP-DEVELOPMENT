@@ -1,0 +1,33 @@
+SONIVEX MIXAURA AT 007 — RELATORIO DE REVISAO
+Data: 17/12/2026
+
+IDENTIFICACAO DA BASE
+Os dois ZIPs enviados pelo usuario possuem SHA-256 identico:
+75102dcbb0aca26a25c3657c962775e9d2a69fb421caa5acdc466fb7a1d1b7d1
+Logo, sao copias exatas do mesmo pacote, nao versoes diferentes.
+
+ALTERACOES IMPLEMENTADAS NESTA REVISAO
+1. engine/PsolaShifter.h
+   - Interpolacao linear na tabela da janela Hann durante a sobreposicao dos graos.
+   - Visa suavizar variacoes da envoltoria em mudancas de periodo; requer validacao auditiva com voz real.
+
+2. plugin/PluginEditor.cpp
+   - Medidores IN e OUT agora mostram pico em dBFS.
+   - Escala visual de -60 a 0 dBFS.
+   - Destaque vermelho para pico de amostra acima de 0 dBFS (amplitude > 1.0).
+   - Amarelo para faixa acima de -6 dBFS.
+
+VALIDACAO EXECUTADA
+- Motor DSP compilado com g++ C++17: OK.
+- Smoke test stereo em 48 kHz, 1 segundo por modo, sinal senoidal sintetico:
+  LIVE: 1.284 amostras, 26,75 ms, pico de saida 0,120000, sem NaN/Inf.
+  STUDIO: 1.924 amostras, 40,08 ms, pico de saida 0,120000, sem NaN/Inf.
+- A bateria longa EngineTests compilou, mas nao terminou no limite de execucao desta sessao. Nao declarar todos os testes aprovados apos a alteracao.
+- Nao foi possivel compilar JUCE/VST3 neste ambiente, nem executar pluginval ou FL Studio.
+
+PONTOS TECNICOS AINDA PENDENTES
+- Aproximacao sonora a Waves Tune nao esta demonstrada. O atual TD-PSOLA pode apresentar artefatos em correcoes grandes, transientes, consoantes e mudancas de registro.
+- LIVE ainda reporta 26,75 ms a 48 kHz. A latencia resulta do lookahead necessario para a faixa grave atual (75 Hz); reduzir sem comprometer graves exige redesenho e testes.
+- CPU reportada em testes anteriores era sintetica; medir em host real com tamanhos de bloco e taxas de amostragem diferentes.
+- Medidores atuais sao sample-peak, nao RMS nem true-peak. Indicacao acima de 0 dBFS representa pico de amostra acima de escala; validar comportamento com audio real e intersample peaks.
+- Fazer teste A/B com voz seca, Waves Tune e MIX AURA AT 007, em mesmo alinhamento/ganho, incluindo Hard Tune forte, vibrato, slides, consoantes e notas graves/agudas.

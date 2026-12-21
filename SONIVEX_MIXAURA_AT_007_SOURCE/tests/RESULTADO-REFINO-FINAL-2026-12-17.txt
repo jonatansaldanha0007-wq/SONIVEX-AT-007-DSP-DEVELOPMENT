@@ -1,0 +1,25 @@
+MIX AURA AT 007 — REFINO FINAL DO PACOTE
+Data: 2026-12-17
+
+ALTERACOES APLICADAS
+- Efeito circular de fogo continua recortado dentro do dial de deteccao; nao cobre a nota central.
+- Movimento procedural refinado com harmonicos de velocidades distintas e assimetria suave para reduzir repeticao geometrica.
+- Atualizacao visual aumentada de 30 para 60 Hz (a taxa efetiva depende do host, GPU e carga do sistema).
+- Removida opcao -ffast-math da compilacao do motor DSP para preservar semantica IEEE e permitir verificacoes numericas confiaveis.
+- Removido aviso de variavel nao utilizada no motor.
+- Nenhuma alteracao no algoritmo de afinação, nos presets ou no mapa de parametros nesta etapa.
+
+TESTES EXECUTADOS NESTA SESSAO
+- Compilacao do motor + stress_20000_blocks.cpp com g++ C++17 -O3 -Wall -Wextra -Wpedantic: PASSOU, sem avisos.
+- Stress: 20.000 blocos, 320.000 amostras, 44.1/48/88.2/96 kHz, mono/estereo, alternancia LIVE/STUDIO e parametros aleatorios: 0 NaN/Inf; pico absoluto maximo 0.234977.
+- Teste geometrico do fogo: 1.000 quadros simulados a 60 Hz, 435.000 pontos de contorno: PASSOU; raios finitos e dentro do mostrador.
+
+NAO DECLARADO COMO PASSOU
+- A bateria legada EngineTests.cpp excedeu o limite de execucao desta sessao.
+- VST3/JUCE nao compilado nesta sessao; sem FL Studio/pluginval e sem interface fisica ASIO.
+- Latencia round-trip, buffers reais, compatibilidade de drivers e qualidade auditiva em voz humana nao podem ser certificados offline aqui.
+- Naturalidade visual final e FPS real dependem de renderizacao no host; teste geometrico nao substitui inspecao visual.
+
+CONCLUSAO
+- Os testes numericos e geometricos listados acima passaram.
+- Este ZIP e codigo-fonte refinado, nao um binario VST3 certificado. Nenhuma alegacao de equivalencia sonora com Waves Tune e feita sem teste A/B auditivo controlado.

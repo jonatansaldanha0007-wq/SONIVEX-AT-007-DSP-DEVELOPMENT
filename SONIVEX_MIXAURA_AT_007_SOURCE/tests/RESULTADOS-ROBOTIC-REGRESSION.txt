@@ -1,0 +1,5 @@
+Build: g++ -std=c++17 -O3 -Wall -Wextra -pedantic
+Target: tests/RoboticRegressionTests.cpp + engine/TuneEngine.cpp
+Output: Presets=35; casos DSP=280; trocas LIVE/STUDIO=1000; falhas=0
+Cobertura: 35 presets x 4 sample rates (44.1/48/88.2/96 kHz) x 2 qualidades; mono/estereo; valores finitos e pico abaixo de 1.0.
+Nota: regressao focada. Nao equivale a validacao de host VST3 nem a avaliacao auditiva humana.

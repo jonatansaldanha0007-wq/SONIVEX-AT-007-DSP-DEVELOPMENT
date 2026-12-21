@@ -1,0 +1,45 @@
+SONIVEX MIXAURA AT 007 — REVISAO TECNICA DO ZIP FOGO CIRCULAR SUTIL
+Data: 2026-12-17
+
+ESCOPO E INTEGRIDADE
+- ZIP de entrada: SONIVEX_MIXAURA_AT_007_FOGO_CIRCULAR_SUTIL.zip
+- SHA-256 de entrada: a7810576f925a5ee8623cb92452a6f7587a29782dc7aa313807544c895936711
+- 31 arquivos, 139.355 bytes descompactados.
+- Codigo-fonte inspecionado: editor JUCE, processor, TuneEngine, detector, PSOLA, CMake e testes.
+
+INTERFACE / FOGO
+- O fogo esta implementado como desenho vetorial procedural dentro do dial, atras das marcas e textos.
+- O desenho usa tres contornos seno-cosenoidais e 36 pequenos traços internos; nao e uma textura realista de chama, nem GIF/sprite.
+- O efeito e recortado pelo retangulo do dial e usa raio base de 40,5% da largura do mostrador; fica dentro da area circular.
+- A interface agenda repaint a 30 Hz. Isso limita a atualizacao visual nominal a 30 fps; a fluidez real depende do host, escala e carga da GUI.
+- A aparencia atual e discreta, mas tecnicamente e um aro abstrato animado, nao fogo fotorealista. Nao afirmar que parece fogo natural sem validacao visual no FL Studio.
+- Foi corrigido o teste geometrico antigo, que simulava outra formula e nao correspondia ao codigo C++ atual.
+- Teste geometrico atualizado: 1000 instantes, 435.000 amostras do contorno, raios finitos e dentro do dial. Nao testa rasterizacao/FPS real.
+
+DSP / STRESS
+- TuneEngine.cpp compilou com g++ C++17 -O2.
+- Novo stress test executado: 20.000 blocos de 16 amostras (320.000 amostras), 44.1/48/88.2/96 kHz, mono/estereo, alternancia LIVE/STUDIO e parametros aleatorios.
+- Resultado: 0 NaN/Inf; pico absoluto maximo observado 0.234958.
+- Este stress test e um teste de robustez numerica curto; nao e uma avaliacao completa de qualidade sonora, distorcao perceptual ou CPU em tempo real.
+- A bateria EngineTests.cpp original nao concluiu dentro do limite de execucao desta sessao; portanto seus resultados nao sao declarados aprovados nesta revisao.
+
+LATENCIA / HOST
+- O codigo calcula latencia pelo periodo maximo: LIVE usa minimo de 75 Hz; STUDIO usa 50 Hz.
+- Valores anteriores documentados a 48 kHz: 26,75 ms LIVE e 40,08 ms STUDIO. Nao foram novamente medidos com host/placa de audio nesta revisao.
+- Alternar qualidade chama setLatencySamples e reseta o motor dentro de processBlock. O host pode nao atualizar a compensacao de latencia de forma imediata durante playback; recomenda-se parar e reiniciar transporte ao alternar.
+- O teste offline nao mede round-trip latency, buffer real, driver ASIO/WASAPI/CoreAudio, nem comportamento de placa de audio.
+
+MEDIDORES
+- IN/OUT exibem sample peak convertido para dBFS e indicam amostras acima de 0 dBFS.
+- Nao sao medidores RMS nem true-peak; nao detectam necessariamente inter-sample peaks.
+
+LIMITACOES / NAO EXECUTADO
+- JUCE/VST3 nao compilado nesta sessao; nao houve acesso confirmado ao SDK/host JUCE local.
+- Sem FL Studio, pluginval, interface de audio ou microfone fisico, nao e possivel validar GUI renderizada, travamentos reais, driver, round-trip latency ou som ouvido.
+- Sem voz seca do usuario, nao e possivel declarar ausencia de artefatos ou equivalencia com Waves Tune.
+- Nenhuma alteracao no algoritmo DSP foi feita nesta auditoria: o foco foi verificar e documentar sem arriscar degradar o motor sem evidencias auditivas.
+
+CONCLUSAO
+- Pacote-fonte revisado e stress test de robustez numerica de 20.000 blocos aprovado.
+- A animacao atual e vetorial abstrata e discreta; a naturalidade visual ainda precisa de avaliacao no host.
+- O plugin nao esta certificado/aprovado como VST3 final nem como equivalente sonoro a Waves Tune.

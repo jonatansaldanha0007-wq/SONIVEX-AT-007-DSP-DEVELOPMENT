@@ -1,0 +1,26 @@
+SONIVEX AUDIO LABS — MixAura AT 007 Exclusive
+Revisao LIVE / STUDIO — 17/12/2026
+
+ALTERACOES NESTA REVISAO
+- LIVE corrigido para funcionar como toggle: ativa LIVE; segundo clique retorna ao STUDIO.
+- STUDIO continua selecionavel diretamente.
+- Os botoes indicam LIVE ATIVO/DESLIGADO e STUDIO ATIVO.
+- Bateria de stress ampliada de 10.000 para 20.000 cenarios e de 12.000 para 20.000 amostras.
+
+VALIDACAO EXECUTADA
+- Compilacao do motor e testes C++17 com g++: concluida sem erros.
+- Testes completos: TODOS PASSARAM (0 falhas).
+- 35/35 presets aprovados.
+- 20.000/20.000 combinacoes de parametros/escalas aprovadas.
+- 20.000/20.000 amostras DSP finitas.
+- Detector F0 E2-A5: pior erro 0,341 cents; zero erros de oitava.
+- Auto-Key: melodia sintetica em G maior confirmada em 2,544 s; sem trocas apos confirmacao.
+- Latencia reportada pelo motor a 48 kHz: LIVE 1.284 amostras (26,75 ms); STUDIO 1.924 amostras (40,08 ms).
+- CPU sintetica em stereo, como percentagem de um nucleo: LIVE 1,18%; STUDIO 3,74%.
+
+LIMITES
+- Nao foi compilado o plugin JUCE/VST3.
+- Nao foi executado pluginval nem testado dentro do FL Studio.
+- Os testes de audio sao sinteticos; nao provam qualidade superior a Waves Tune ou Antares.
+- Nao foi feita nova renderizacao dos WAVs nesta revisao.
+- Latencia nao e zero. Pare a reproducao antes de alternar LIVE/STUDIO para o host atualizar a compensacao de latencia.
