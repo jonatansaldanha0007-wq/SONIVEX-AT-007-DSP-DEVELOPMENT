@@ -3,10 +3,10 @@
 
 using namespace juce;
 
-const Colour MixAuraLookAndFeel::accent { 0xff1fa6ff };
-const Colour MixAuraLookAndFeel::panel { 0xff10161f };
-const Colour MixAuraLookAndFeel::background { 0xff080b10 };
-const Colour MixAuraLookAndFeel::text { 0xffdfe6ee };
+const Colour MixAuraLookAndFeel::accent { 0xffff5a1f };
+const Colour MixAuraLookAndFeel::panel { 0xff140b0a };
+const Colour MixAuraLookAndFeel::background { 0xff0a0606 };
+const Colour MixAuraLookAndFeel::text { 0xfff3e6dc };
 
 MixAuraLookAndFeel::MixAuraLookAndFeel() {
     setColour(ComboBox::backgroundColourId, Colour(0xff0c1118));
@@ -25,31 +25,62 @@ MixAuraLookAndFeel::MixAuraLookAndFeel() {
     setColour(TextButton::textColourOnId, Colours::white);
 }
 
+// Knob de equipamento: corpo de metal escuro escovado, aro com luz vermelho/laranja no
+// trecho ativo, ponteiro claro de alto contraste. Sem fogo sobre o valor (o texto fica abaixo).
 void MixAuraLookAndFeel::drawRotarySlider(Graphics& g, int x, int y, int w, int h, float pos, float a0, float a1, Slider&) {
     auto b = Rectangle<float>((float) x, (float) y, (float) w, (float) h).reduced(4.0f);
     const float r = jmin(b.getWidth(), b.getHeight()) * 0.5f;
     const auto c = b.getCentre();
     const float ang = a0 + pos * (a1 - a0);
 
+    // Sombra de contato no painel.
+    g.setGradientFill(ColourGradient(Colours::black.withAlpha(0.6f), c.x, c.y + r * 0.15f, Colours::transparentBlack, c.x, c.y + r * 1.15f, true));
+    g.fillEllipse(c.x - r, c.y - r + r * 0.12f, r * 2, r * 2);
+
+    // Trilho e arco ativo (vermelho -> laranja) com halo discreto.
     Path track, value;
     track.addCentredArc(c.x, c.y, r - 3, r - 3, 0, a0, a1, true);
     value.addCentredArc(c.x, c.y, r - 3, r - 3, 0, a0, ang, true);
-    g.setColour(Colour(0xff1b2633));
-    g.strokePath(track, PathStrokeType(4.0f, PathStrokeType::curved, PathStrokeType::rounded));
-    g.setColour(accent.withAlpha(0.35f));
-    g.strokePath(value, PathStrokeType(9.0f, PathStrokeType::curved, PathStrokeType::rounded));
-    g.setColour(accent);
-    g.strokePath(value, PathStrokeType(4.0f, PathStrokeType::curved, PathStrokeType::rounded));
+    g.setColour(Colour(0xff1a0f0d));
+    g.strokePath(track, PathStrokeType(4.5f, PathStrokeType::curved, PathStrokeType::rounded));
+    g.setColour(Colour(0xffff3a12).withAlpha(0.22f));
+    g.strokePath(value, PathStrokeType(10.0f, PathStrokeType::curved, PathStrokeType::rounded));
+    ColourGradient arc(Colour(0xffb3120a), c.x - r, c.y + r, Colour(0xffff9a3c), c.x + r, c.y - r, false);
+    g.setGradientFill(arc);
+    g.strokePath(value, PathStrokeType(3.5f, PathStrokeType::curved, PathStrokeType::rounded));
 
-    const float kr = r * 0.68f;
-    g.setGradientFill(ColourGradient(Colour(0xff2a3440), c.x, c.y - kr, Colour(0xff07090d), c.x, c.y + kr, false));
+    // Bezel metalico.
+    const float br = r * 0.80f;
+    g.setGradientFill(ColourGradient(Colour(0xff4a4442), c.x, c.y - br, Colour(0xff0b0908), c.x, c.y + br, false));
+    g.fillEllipse(c.x - br, c.y - br, br * 2, br * 2);
+    g.setColour(Colour(0xffff5a1f).withAlpha(0.18f + 0.30f * pos));
+    g.drawEllipse(c.x - br, c.y - br, br * 2, br * 2, 1.2f);
+
+    // Corpo: aluminio escuro com aneis escovados concentricos e reflexo superior.
+    const float kr = r * 0.66f;
+    g.setGradientFill(ColourGradient(Colour(0xff3b3735), c.x - kr * 0.4f, c.y - kr, Colour(0xff0e0c0b), c.x + kr * 0.3f, c.y + kr, false));
     g.fillEllipse(c.x - kr, c.y - kr, kr * 2, kr * 2);
-    g.setColour(Colour(0xff313d4b));
+    for (int i = 1; i < 9; ++i) {
+        const float rr = kr * (float) i / 9.0f;
+        g.setColour(Colours::white.withAlpha(i % 2 ? 0.035f : 0.018f));
+        g.drawEllipse(c.x - rr, c.y - rr, rr * 2, rr * 2, 0.6f);
+    }
+    g.setGradientFill(ColourGradient(Colours::white.withAlpha(0.16f), c.x, c.y - kr, Colours::transparentWhite, c.x, c.y, false));
+    g.fillEllipse(c.x - kr * 0.82f, c.y - kr * 0.95f, kr * 1.64f, kr * 1.05f);
+    g.setColour(Colour(0xff050404));
     g.drawEllipse(c.x - kr, c.y - kr, kr * 2, kr * 2, 1.0f);
+    // Brasa sutil na base do knob (calor, sem cobrir o ponteiro).
+    g.setGradientFill(ColourGradient(Colour(0xffff4a12).withAlpha(0.10f + 0.12f * pos), c.x, c.y + kr, Colours::transparentBlack, c.x, c.y + kr * 0.2f, false));
+    g.fillEllipse(c.x - kr, c.y - kr, kr * 2, kr * 2);
+
+    // Ponteiro: contorno escuro + linha clara alaranjada.
     Path ptr;
-    ptr.addRoundedRectangle(-1.5f, -kr + 4, 3.0f, kr * 0.45f, 1.5f);
-    g.setColour(text);
-    g.fillPath(ptr, AffineTransform::rotation(ang).translated(c.x, c.y));
+    ptr.addRoundedRectangle(-1.8f, -kr + 3.0f, 3.6f, kr * 0.50f, 1.8f);
+    const auto tf = AffineTransform::rotation(ang).translated(c.x, c.y);
+    g.setColour(Colours::black.withAlpha(0.8f));
+    g.strokePath(ptr, PathStrokeType(1.6f), tf);
+    g.setColour(Colour(0xffffd2a8));
+    g.fillPath(ptr, tf);
 }
 
 AutoTuneEditor::AutoTuneEditor(AutoTuneProcessor& p) : AudioProcessorEditor(p), proc(p) {
@@ -129,7 +160,7 @@ AutoTuneEditor::AutoTuneEditor(AutoTuneProcessor& p) : AudioProcessorEditor(p), 
     juce::String lastCategory;
     for (int i = 0; i < (int) mixaura::kPresets.size(); ++i) {
         const juce::String cat = mixaura::kPresets[(size_t) i].category;
-        if (cat != lastCategory) { presetBox.addSectionHeading(cat == "Estilos" ? "Inspirados em estilos (nao oficiais)" : cat); lastCategory = cat; }
+        if (cat != lastCategory) { presetBox.addSectionHeading(cat.startsWith("Estilos") ? (cat == "Estilos" ? juce::String("Inspirados em estilos (nao oficiais)") : juce::String("Referencias BR (nao oficiais)")) : cat); lastCategory = cat; }
         presetBox.addItem(proc.getProgramName(i), i + 1);
     }
     presetBox.setSelectedId(proc.getCurrentProgram() + 1, dontSendNotification);
@@ -526,83 +557,129 @@ void AutoTuneEditor::drawMeters(Graphics& g, Rectangle<float> a) {
 float AutoTuneEditor::updateBlink(double now) {
     if (blinkStartMs < 0.0 && now >= nextBlinkMs) {
         blinkStartMs = now;
-        blinkCloseMs = 95.0f + blinkRng.nextFloat() * 40.0f;
-        blinkOpenMs = 170.0f + blinkRng.nextFloat() * 80.0f;
+        blinkCloseMs = 90.0f + blinkRng.nextFloat() * 40.0f;
+        blinkOpenMs = 170.0f + blinkRng.nextFloat() * 90.0f;
     }
-    if (blinkStartMs < 0.0) {
-        // Respiracao minima da abertura entre piscadas (organico, quase imperceptivel).
-        return 0.97f + 0.03f * std::sin((float) (now * 0.0011));
-    }
+    if (blinkStartMs < 0.0) return 1.0f; // olho parado e aberto entre piscadas
     const float t = (float) (now - blinkStartMs);
     float open;
     if (t < blinkCloseMs) {
         const float u = t / blinkCloseMs;
         open = 1.0f - u * u * (3.0f - 2.0f * u);
-    } else if (t < blinkCloseMs + 45.0f) {
-        open = 0.0f; // breve repouso com as palpebras unidas
-    } else if (t < blinkCloseMs + 45.0f + blinkOpenMs) {
-        const float u = (t - blinkCloseMs - 45.0f) / blinkOpenMs;
+    } else if (t < blinkCloseMs + 40.0f) {
+        open = 0.0f;
+    } else if (t < blinkCloseMs + 40.0f + blinkOpenMs) {
+        const float u = (t - blinkCloseMs - 40.0f) / blinkOpenMs;
         open = 1.0f - std::pow(1.0f - u, 3.0f);
     } else {
         blinkStartMs = -1.0;
-        if (!pendingDoubleBlink && blinkRng.nextFloat() < 0.18f) {
+        if (!pendingDoubleBlink && blinkRng.nextFloat() < 0.15f) {
             pendingDoubleBlink = true;
-            nextBlinkMs = now + 140.0 + blinkRng.nextFloat() * 120.0;
+            nextBlinkMs = now + 150.0 + blinkRng.nextFloat() * 120.0;
         } else {
             pendingDoubleBlink = false;
-            nextBlinkMs = now + 3200.0 + blinkRng.nextFloat() * 4300.0;
+            nextBlinkMs = now + 3500.0 + blinkRng.nextFloat() * 4500.0;
         }
         open = 1.0f;
     }
     return jlimit(0.0f, 1.0f, open);
 }
 
-// O proprio olho pisca: a abertura amendoada encolhe e as palpebras superior/inferior,
-// desenhadas com a textura de escamas da propria imagem, deslizam sobre o globo.
-// Nao ha camada escura nem objeto por cima; as notas e escalas sao desenhadas depois.
+// Piscada anatomica de reptil. A imagem e recortada num quadrado em torno do olho (sem
+// esticar/deformar a iris). As palpebras sao a PROPRIA pele escamosa acima/abaixo da
+// abertura, que desliza junto com a borda da palpebra e se encontra um pouco abaixo do
+// centro (a inferior sobe menos que a superior desce). Nao ha camada escura, pelicula,
+// reflexo artificial nem compressao do globo. A iris/pupila fica intacta por baixo e e
+// revelada de novo na abertura.
 void AutoTuneEditor::drawDragonEye(Graphics& g, Rectangle<float> a) {
     if (!dragonEye.isValid()) { drawCircularFlameOverlay(g, a); return; }
-    const float open = updateBlink(Time::getMillisecondCounterHiRes());
+    const double now = Time::getMillisecondCounterHiRes();
+    const float open = updateBlink(now);
+    const float closure = 1.0f - open;
+
+    // Micro-movimento do olhar: alvo novo a cada 1.5-4 s, deslocamento maximo ~0.5% do diametro.
+    if (now >= nextGazeMs) {
+        gazeTX = (blinkRng.nextFloat() - 0.5f) * 0.010f;
+        gazeTY = (blinkRng.nextFloat() - 0.5f) * 0.005f;
+        nextGazeMs = now + 1500.0 + blinkRng.nextFloat() * 2500.0;
+    }
+    gazeX += (gazeTX - gazeX) * 0.05f;
+    gazeY += (gazeTY - gazeY) * 0.05f;
+
+    // Recorte quadrado centrado no olho da arte (proporcoes da imagem 1672x941).
+    const int iw = dragonEye.getWidth(), ih = dragonEye.getHeight();
+    const int side = jmin(ih - 2, (int) (iw * 0.54f));
+    const Rectangle<int> src((int) (iw * 0.488f) - side / 2, jmax(0, (int) (ih * 0.50f) - side / 2), side, side);
+    auto drawCrop = [&](Rectangle<float> dst) {
+        g.drawImage(dragonEye, (int) dst.getX(), (int) dst.getY(), (int) dst.getWidth(), (int) dst.getHeight(),
+                    src.getX(), src.getY(), src.getWidth(), src.getHeight());
+    };
+
+    const float W = a.getWidth();
     const auto c = a.getCentre();
-    const float R = a.getWidth() * 0.5f;
+    const float rx = W * 0.41f, ry = W * 0.225f;
+    auto f = [](float u) { return std::pow(jmax(0.0f, 1.0f - u * u), 0.75f); }; // amendoa
+    auto yTop = [&](float x) { return c.y - ry * f((x - c.x) / rx); };
+    auto yBot = [&](float x) { return c.y + ry * f((x - c.x) / rx); };
+    auto yMeet = [&](float x) { return c.y + 0.20f * ry * f((x - c.x) / rx); };
 
     Graphics::ScopedSaveState state(g);
     Path circle; circle.addEllipse(a);
     g.reduceClipRegion(circle);
+    drawCrop(a); // arte intacta (olho aberto)
 
-    // 1) Pele/escamas (palpebras): a imagem ampliada, de modo que so a regiao escamosa
-    //    externa apareca, levemente deslocada para dar volume as palpebras.
-    {
-        Graphics::ScopedSaveState lid(g);
-        const float zoom = 1.55f;
-        auto lidRect = a.withSizeKeepingCentre(a.getWidth() * zoom, a.getHeight() * zoom)
-                        .translated(0.0f, -R * 0.62f);
-        g.drawImage(dragonEye, lidRect, RectanglePlacement::stretchToFit);
-    }
-
-    // 2) Abertura real do olho (amendoa) cuja altura segue a piscada.
-    const float halfW = R * 0.98f;
-    const float halfH = R * 0.98f * jmax(0.015f, open);
     Path aperture;
-    aperture.startNewSubPath(c.x - halfW, c.y);
-    aperture.cubicTo(c.x - halfW * 0.55f, c.y - halfH * 1.33f, c.x + halfW * 0.55f, c.y - halfH * 1.33f, c.x + halfW, c.y);
-    aperture.cubicTo(c.x + halfW * 0.55f, c.y + halfH * 1.33f, c.x - halfW * 0.55f, c.y + halfH * 1.33f, c.x - halfW, c.y);
+    constexpr int N = 40;
+    for (int i = 0; i <= N; ++i) { const float x = c.x - rx + 2 * rx * i / N; i ? aperture.lineTo(x, yTop(x)) : aperture.startNewSubPath(x, yTop(x)); }
+    for (int i = N; i >= 0; --i) { const float x = c.x - rx + 2 * rx * i / N; aperture.lineTo(x, yBot(x)); }
     aperture.closeSubPath();
 
-    if (open > 0.02f) {
-        Graphics::ScopedSaveState eye(g);
+    // Globo: somente translacao minima (olhar), nunca escala.
+    if (std::abs(gazeX) + std::abs(gazeY) > 1e-5f) {
+        Graphics::ScopedSaveState s2(g);
         g.reduceClipRegion(aperture);
-        // O globo acompanha a palpebra com uma leve compressao vertical (olho real).
-        const float squash = 0.94f + 0.06f * open;
-        g.drawImage(dragonEye, a.withSizeKeepingCentre(a.getWidth(), a.getHeight() * squash),
-                    RectanglePlacement::stretchToFit);
+        drawCrop(a.translated(gazeX * W, gazeY * W));
     }
+    // Brasa viva na iris: pulsacao lenta e irregular, muito sutil.
+    {
+        Graphics::ScopedSaveState s3(g);
+        g.reduceClipRegion(aperture);
+        const float pulse = 0.5f + 0.5f * std::sin((float) now * 0.0021f) * std::sin((float) now * 0.00073f + 1.3f);
+        g.setGradientFill(ColourGradient(Colour(0xffff8a2a).withAlpha(0.05f + 0.07f * pulse), c.x, c.y, Colours::transparentBlack, c.x + rx * 0.7f, c.y, true));
+        g.fillPath(aperture);
+    }
+    if (closure < 0.002f) return;
 
-    // 3) Bordas das palpebras: linha de cilio/escama com brilho quente sutil.
-    g.setColour(Colour(0xff2a0a05).withAlpha(0.85f));
-    g.strokePath(aperture, PathStrokeType(2.2f, PathStrokeType::curved, PathStrokeType::rounded));
-    g.setColour(Colour(0xffff8a3a).withAlpha(0.18f));
-    g.strokePath(aperture, PathStrokeType(0.9f, PathStrokeType::curved, PathStrokeType::rounded));
+    auto edgeU = [&](float x) { return yTop(x) + closure * (yMeet(x) - yTop(x)); };
+    auto edgeL = [&](float x) { return yBot(x) + closure * (yMeet(x) - yBot(x)); };
+    Path upper, lower, rimU, rimL;
+    for (int i = 0; i <= N; ++i) { const float x = c.x - rx + 2 * rx * i / N; i ? upper.lineTo(x, yTop(x) - 1.0f) : upper.startNewSubPath(x, yTop(x) - 1.0f); }
+    for (int i = N; i >= 0; --i) { const float x = c.x - rx + 2 * rx * i / N; upper.lineTo(x, edgeU(x)); i == N ? rimU.startNewSubPath(x, edgeU(x)) : rimU.lineTo(x, edgeU(x)); }
+    upper.closeSubPath();
+    for (int i = 0; i <= N; ++i) { const float x = c.x - rx + 2 * rx * i / N; i ? lower.lineTo(x, yBot(x) + 1.0f) : lower.startNewSubPath(x, yBot(x) + 1.0f); }
+    for (int i = N; i >= 0; --i) { const float x = c.x - rx + 2 * rx * i / N; lower.lineTo(x, edgeL(x)); i == N ? rimL.startNewSubPath(x, edgeL(x)) : rimL.lineTo(x, edgeL(x)); }
+    lower.closeSubPath();
+
+    // Sombra de contato da palpebra sobre o globo (fina, acompanha a borda).
+    {
+        Graphics::ScopedSaveState s4(g);
+        g.reduceClipRegion(aperture);
+        const float band = ry * 0.10f;
+        g.setColour(Colours::black.withAlpha(0.30f * jmin(1.0f, closure * 4.0f)));
+        g.strokePath(rimU, PathStrokeType(band, PathStrokeType::curved, PathStrokeType::rounded), AffineTransform::translation(0, band * 0.5f));
+    }
+    // Palpebra superior: pele escamosa de cima deslizando junto com a borda.
+    const float travelU = closure * (yMeet(c.x) - yTop(c.x));
+    const float travelL = closure * (yBot(c.x) - yMeet(c.x));
+    { Graphics::ScopedSaveState s5(g); g.reduceClipRegion(upper); drawCrop(a.translated(0, travelU)); }
+    { Graphics::ScopedSaveState s6(g); g.reduceClipRegion(lower); drawCrop(a.translated(0, -travelL)); }
+    // Margem das palpebras: linha escura organica + leve brilho quente na pele.
+    const float k = jmin(1.0f, closure * 5.0f);
+    g.setColour(Colour(0xff160604).withAlpha(0.85f * k));
+    g.strokePath(rimU, PathStrokeType(1.8f, PathStrokeType::curved, PathStrokeType::rounded));
+    g.strokePath(rimL, PathStrokeType(1.4f, PathStrokeType::curved, PathStrokeType::rounded));
+    g.setColour(Colour(0xffff7a3a).withAlpha(0.14f * k));
+    g.strokePath(rimU, PathStrokeType(0.8f), AffineTransform::translation(0, -1.6f));
 }
 
 void AutoTuneEditor::timerCallback() {
