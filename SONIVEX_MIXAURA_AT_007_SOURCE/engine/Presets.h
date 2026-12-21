@@ -1,6 +1,6 @@
 #pragma once
 // Biblioteca de presets de fabrica do MixAura AT 007.
-// Nomes em portugues. Presets de "Estilos" (Matue, Teto, WIU, Will) sao INSPIRADOS na estetica sonora percebida em gravacoes
+// Nomes em portugues. Presets de "Estilos" (Matue, Teto, WIU, Will e "Estilos BR") sao INSPIRADOS na estetica sonora percebida em gravacoes
 // publicas associadas a esses artistas/estilos. NAO sao configuracoes oficiais,
 // privadas ou exatas dos artistas.
 //
@@ -25,7 +25,7 @@ struct PresetDef {
     int mode; // 0 = Natural, 1 = Hard Tune
 };
 
-inline constexpr std::array<PresetDef, 35> kPresets { {
+inline constexpr std::array<PresetDef, 45> kPresets { {
     // Todos os presets mantem correção audível. Os nomes e a ordem são preservados.
     // Retune em ms; amount/flex/humanize/vibrato/tracking em %.
     { "Auto-Tune Natural",             "Correcao",  8.0f, 100.0f, 12.0f,  5.0f, 25.0f, 70.0f, 0 },
@@ -63,6 +63,18 @@ inline constexpr std::array<PresetDef, 35> kPresets { {
     { "Vibrato Reduzido",              "Vibrato",   3.0f, 100.0f,  4.0f,  1.0f,  8.0f, 65.0f, 0 },
     { "Vocal Pop Melodico",            "Correcao",  4.0f, 100.0f,  5.0f,  2.0f, 18.0f, 65.0f, 0 },
     { "Trap Melodico Suave",           "Correcao",  3.0f, 100.0f,  4.0f,  2.0f, 15.0f, 62.0f, 0 },
+    // Referencias de sonoridade (nao oficiais) adicionadas em 2026-12-20. Mantem a politica
+    // de correcao audivel do banco: amount 100, retune <= 8 ms, flex <= 12, humanize <= 5.
+    { "Auto-Tune Dedo",                "Estilos BR", 1.0f, 100.0f,  1.0f,  0.0f,  6.0f, 48.0f, 0 },
+    { "Auto-Tune PH (Natural)",        "Estilos BR", 8.0f, 100.0f, 12.0f,  5.0f, 45.0f, 75.0f, 0 },
+    { "Auto-Tune MC Levi",             "Estilos BR", 3.0f, 100.0f,  4.0f,  1.0f, 12.0f, 55.0f, 0 },
+    { "Auto-Tune MC Kevin",            "Estilos BR", 4.5f, 100.0f,  6.0f,  2.0f, 18.0f, 62.0f, 0 },
+    { "Auto-Tune MC Pedrinho",         "Estilos BR", 1.5f, 100.0f,  2.0f,  0.0f,  7.0f, 50.0f, 0 },
+    { "Auto-Tune MC Livinho",          "Estilos BR", 6.0f, 100.0f,  9.0f,  4.0f, 26.0f, 68.0f, 0 },
+    { "Auto-Tune MC Jacare (Acordei Bloqueado)", "Estilos BR", 0.0f, 100.0f, 0.0f, 0.0f, 0.0f, 46.0f, 1 },
+    { "Auto-Tune MC Lele",             "Estilos BR", 2.5f, 100.0f,  3.0f,  1.0f, 10.0f, 54.0f, 0 },
+    { "Auto-Tune MC JP",               "Estilos BR", 2.0f, 100.0f,  2.5f,  1.0f,  9.0f, 52.0f, 0 },
+    { "Auto-Tune MC Negao",            "Estilos BR", 3.5f, 100.0f,  5.0f,  2.0f, 14.0f, 58.0f, 0 },
 } };
 
 } // namespace mixaura
