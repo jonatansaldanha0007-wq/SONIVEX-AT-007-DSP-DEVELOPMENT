@@ -1,5 +1,6 @@
 #pragma once
 #include "Presets.h"
+#include "LicenseClient.h"
 #include "TuneEngine.h"
 #include <juce_audio_processors/juce_audio_processors.h>
 
@@ -41,6 +42,14 @@ public:
     bool syncDetectedKeySelection();
     bool confirmDetectedScale();
 
+    // Licenciamento universal SONIVEX: nunca executa rede ou criptografia na thread de áudio.
+    bool isLicensed() const noexcept { return licenseClient.isLicensed(); }
+    bool hasStoredLicenseCredentials() const { return licenseClient.hasStoredCredentials(); }
+    bool activateLicense(const juce::String& gmail, const juce::String& key, juce::String& message) {
+        return licenseClient.activate(gmail, key, message);
+    }
+    bool validateStoredLicense(juce::String& message) { return licenseClient.validateStored(message); }
+
     static juce::AudioProcessorValueTreeState::ParameterLayout createLayout();
     juce::AudioProcessorValueTreeState apvts;
     mixaura::TuneEngine engine;
@@ -50,6 +59,7 @@ private:
     std::atomic<float> *keyP, *scaleP, *retuneP, *amountP, *flexP, *humanizeP, *vibratoP, *trackingP,
         *modeP, *autoKeyP, *qualityP, *bypassP, *scaleConfirmedP;
     std::array<std::atomic<float>*, 12> noteP {};
+    SonivexUniversalLicenseClient licenseClient;
     int activeQuality = -1;
     int currentPreset = 0;
 
