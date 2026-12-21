@@ -369,7 +369,7 @@ static void testPresets() {
         if (std::string(kPresets[k].name) == "Auto-Tune Trap Pesado") strongestErr = err;
         if (finite && peak < 1.0 && step < inStep * 1.8 && octave == 0) ++ok;
     }
-    check(ok == (int) kPresets.size(), "Presets: todos sem NaN/clique/estouro/oitava", ok, "/35");
+    check(ok == (int) kPresets.size(), "Presets: todos sem NaN/clique/estouro/oitava", ok, "/45");
     check(strongestErr < naturalErr, "Presets: Hard Trap corrige mais que Natural Vocal", strongestErr, "cents");
 }
 
