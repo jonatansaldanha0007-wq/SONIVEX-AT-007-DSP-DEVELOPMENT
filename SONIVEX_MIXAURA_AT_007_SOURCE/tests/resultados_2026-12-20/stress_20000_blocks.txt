@@ -1,0 +1,2 @@
+blocks=20000 samples=320000 invalid=0 max_abs_peak=0.234977
+exit=0
