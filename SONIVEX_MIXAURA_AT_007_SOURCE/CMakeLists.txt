@@ -19,6 +19,23 @@ if(MIXAURA_BUILD_PLUGIN)
 endif()
 
 # Motor DSP (C++ puro, sem JUCE)
+# Verificacao de assinatura Ed25519 RFC 8032 da API universal SONIVEX.
+include(FetchContent)
+FetchContent_Declare(ed25519
+    GIT_REPOSITORY https://github.com/orlp/ed25519.git
+    GIT_TAG b1f19fab4aebe607805620d25a5e42566ce46a0e)
+FetchContent_GetProperties(ed25519)
+if(NOT ed25519_POPULATED)
+    FetchContent_Populate(ed25519)
+endif()
+add_library(sonivex_ed25519 STATIC
+    ${ed25519_SOURCE_DIR}/src/fe.c
+    ${ed25519_SOURCE_DIR}/src/ge.c
+    ${ed25519_SOURCE_DIR}/src/sc.c
+    ${ed25519_SOURCE_DIR}/src/sha512.c
+    ${ed25519_SOURCE_DIR}/src/verify.c)
+target_include_directories(sonivex_ed25519 PUBLIC ${ed25519_SOURCE_DIR}/src)
+
 add_library(mixaura_engine STATIC engine/TuneEngine.cpp)
 target_include_directories(mixaura_engine PUBLIC engine)
 set_target_properties(mixaura_engine PROPERTIES POSITION_INDEPENDENT_CODE ON)
@@ -43,20 +60,24 @@ juce_add_plugin(MixAuraAutoTune007
 
 juce_add_binary_data(MixAuraAssets SOURCES plugin/Assets/dragon_eye.png)
 
-target_sources(MixAuraAutoTune007 PRIVATE plugin/PluginProcessor.cpp plugin/PluginEditor.cpp)
+target_sources(MixAuraAutoTune007 PRIVATE plugin/PluginProcessor.cpp plugin/PluginEditor.cpp plugin/LicenseClient.cpp)
 target_include_directories(MixAuraAutoTune007 PRIVATE plugin)
 target_compile_definitions(MixAuraAutoTune007 PUBLIC
     JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0 JUCE_USE_MP3AUDIOFORMAT=1 JUCE_VST3_CAN_REPLACE_VST2=0 JUCE_DISPLAY_SPLASH_SCREEN=0)
 if(WIN32)
+    target_link_libraries(MixAuraAutoTune007 PRIVATE winhttp crypt32 bcrypt)
 endif()
 
 target_link_libraries(MixAuraAutoTune007
-    PRIVATE mixaura_engine MixAuraAssets juce::juce_audio_utils
+    PRIVATE mixaura_engine MixAuraAssets sonivex_ed25519 juce::juce_audio_utils
     PUBLIC juce::juce_recommended_config_flags juce::juce_recommended_lto_flags juce::juce_recommended_warning_flags)
 
 endif()
 
 # Testes offline do motor (sem host)
+add_executable(ed25519_signature_tests tests/Ed25519SignatureTests.cpp)
+target_link_libraries(ed25519_signature_tests PRIVATE sonivex_ed25519)
+
 add_executable(engine_tests tests/EngineTests.cpp)
 target_link_libraries(engine_tests PRIVATE mixaura_engine)
 
@@ -78,6 +99,7 @@ target_link_libraries(live_cpu_latency_benchmark PRIVATE mixaura_engine)
 
 include(CTest)
 if(BUILD_TESTING)
+    add_test(NAME ed25519_signature COMMAND ed25519_signature_tests)
     add_test(NAME robotic_regression COMMAND robotic_regression_tests)
     add_test(NAME psola_boundary COMMAND psola_boundary_tests)
     add_test(NAME dsp_stress_20000_blocks COMMAND stress_20000_blocks)
