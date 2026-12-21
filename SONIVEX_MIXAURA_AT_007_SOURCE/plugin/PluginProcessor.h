@@ -3,6 +3,7 @@
 #include "LicenseClient.h"
 #include "TuneEngine.h"
 #include <juce_audio_processors/juce_audio_processors.h>
+#include <thread>
 
 namespace ParamIDs {
 inline const juce::String key { "key" }, scale { "scale" }, retune { "retuneSpeed" }, amount { "amount" },
@@ -14,6 +15,7 @@ inline juce::String note(int i) { return "note" + juce::String(i); }
 class AutoTuneProcessor : public juce::AudioProcessor {
 public:
     AutoTuneProcessor();
+    ~AutoTuneProcessor() override;
 
     void prepareToPlay(double sampleRate, int samplesPerBlock) override;
     void releaseResources() override {}
@@ -45,6 +47,7 @@ public:
     // Licenciamento universal SONIVEX: nunca executa rede ou criptografia na thread de áudio.
     bool isLicensed() const noexcept { return licenseClient.isLicensed(); }
     bool hasStoredLicenseCredentials() const { return licenseClient.hasStoredCredentials(); }
+    bool isLicenseValidationRunning() const noexcept { return startupLicenseCheckRunning.load(); }
     bool activateLicense(const juce::String& gmail, const juce::String& key, juce::String& message) {
         return licenseClient.activate(gmail, key, message);
     }
@@ -60,6 +63,8 @@ private:
         *modeP, *autoKeyP, *qualityP, *bypassP, *scaleConfirmedP;
     std::array<std::atomic<float>*, 12> noteP {};
     SonivexUniversalLicenseClient licenseClient;
+    std::thread startupLicenseThread;
+    std::atomic<bool> startupLicenseCheckRunning { false };
     int activeQuality = -1;
     int currentPreset = 0;
 
