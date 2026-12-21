@@ -165,6 +165,24 @@ AutoTuneEditor::AutoTuneEditor(AutoTuneProcessor& p) : AudioProcessorEditor(p), 
     }
     presetBox.setSelectedId(proc.getCurrentProgram() + 1, dontSendNotification);
     presetBox.onChange = [this] { proc.setCurrentProgram(presetBox.getSelectedId() - 1); };
+    licenseEmail.setTextToShowWhenEmpty("Gmail cadastrado na compra", Colour(0xff7f8b99));
+    licenseEmail.setInputRestrictions(254, "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@._+-");
+    licenseKey.setTextToShowWhenEmpty("Chave de ativação SONIVEX", Colour(0xff7f8b99));
+    licenseKey.setInputRestrictions(80, "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-");
+    licenseEmail.setColour(TextEditor::backgroundColourId, Colour(0xff101820));
+    licenseKey.setColour(TextEditor::backgroundColourId, Colour(0xff101820));
+    addAndMakeVisible(licenseEmail);
+    addAndMakeVisible(licenseKey);
+    activateLicenseBtn.onClick = [this] {
+        licenseStatus.setText("Validando sua licença com a SONIVEX...", dontSendNotification);
+        startLicenseTask(true, licenseEmail.getText(), licenseKey.getText());
+    };
+    addAndMakeVisible(activateLicenseBtn);
+    licenseStatus.setText("Informe o Gmail da compra e a chave recebida após a confirmação do pagamento.", dontSendNotification);
+    licenseStatus.setJustificationType(Justification::centred);
+    licenseStatus.setColour(Label::textColourId, Colour(0xffdfe6ee));
+    addAndMakeVisible(licenseStatus);
+
     presetLabel.setText("Preset", dontSendNotification);
     presetLabel.setFont(Font(FontOptions(14.0f, Font::bold)));
     addAndMakeVisible(presetBox);
@@ -173,6 +191,13 @@ AutoTuneEditor::AutoTuneEditor(AutoTuneProcessor& p) : AudioProcessorEditor(p), 
     inHist.fill(-1.0f);
     outHist.fill(-1.0f);
     setSize(900, 580);
+    licenseTokenPresent = proc.hasStoredLicenseCredentials();
+    setProcessingUiVisible(proc.isLicensed());
+    if (licenseTokenPresent && !proc.isLicensed()) {
+        licenseStatus.setText("Verificando licença salva...", dontSendNotification);
+        startLicenseTask(false);
+    }
+
     dragonEye = ImageCache::getFromMemory(BinaryData::dragon_eye_png, BinaryData::dragon_eye_pngSize);
     nextBlinkMs = Time::getMillisecondCounterHiRes() + 2500.0;
     startTimerHz(60);
@@ -180,7 +205,39 @@ AutoTuneEditor::AutoTuneEditor(AutoTuneProcessor& p) : AudioProcessorEditor(p), 
 
 AutoTuneEditor::~AutoTuneEditor() {
     stopTimer();
+    if (licenseThread.joinable()) licenseThread.join();
     setLookAndFeel(nullptr);
+}
+
+void AutoTuneEditor::setProcessingUiVisible(bool visible) {
+    juce::Component* components[] = { &key.box, &key.label, &scale.box, &scale.label,
+        &mode.box, &mode.label, &autoKey.box, &autoKey.label, &retune.slider, &retune.label,
+        &humanize.slider, &humanize.label, &flex.slider, &flex.label, &vibrato.slider, &vibrato.label,
+        &tracking.slider, &tracking.label, &amount.slider, &amount.label, &bypassBtn, &autoKeyBtn,
+        &confirmScaleBtn, &liveBtn, &studioBtn, &modeHint, &keyStatus, &presetBox, &presetLabel };
+    for (auto* component : components) component->setVisible(visible);
+    for (auto& button : noteBtns) button.setVisible(visible);
+    licenseEmail.setVisible(!visible);
+    licenseKey.setVisible(!visible);
+    activateLicenseBtn.setVisible(!visible);
+    licenseStatus.setVisible(!visible);
+}
+
+void AutoTuneEditor::startLicenseTask(bool activate, const juce::String& gmail, const juce::String& key) {
+    if (licenseCheckRunning.exchange(true)) return;
+    if (licenseThread.joinable()) licenseThread.join();
+    licenseCheckFinished.store(false);
+    licenseThread = std::thread([this, activate, gmail, key] {
+        juce::String message;
+        if (activate) proc.activateLicense(gmail, key, message);
+        else proc.validateStoredLicense(message);
+        {
+            const std::lock_guard<std::mutex> lock(licenseMessageMutex);
+            licenseMessage = message.toStdString();
+        }
+        licenseCheckFinished.store(true);
+        licenseCheckRunning.store(false);
+    });
 }
 
 void AutoTuneEditor::setupKnob(Knob& k, const String& id, const String& name) {
@@ -236,6 +293,11 @@ void AutoTuneEditor::resized() {
 
     presetLabel.setBounds(660, 14, 60, 26);
     presetBox.setBounds(720, 14, 166, 26);
+    licenseEmail.setBounds(270, 220, 360, 34);
+    licenseKey.setBounds(270, 264, 360, 34);
+    activateLicenseBtn.setBounds(360, 310, 180, 36);
+    licenseStatus.setBounds(210, 360, 480, 44);
+
     keyStatus.setBounds(24, 432, 214, 20);
 
 
@@ -280,6 +342,20 @@ void AutoTuneEditor::paint(Graphics& g) {
     drawTargetDial(g, dialArea);
     drawGraph(g, graphArea);
     drawMeters(g, meterArea);
+    if (!proc.isLicensed()) {
+        g.setColour(Colour(0xff080b10).withAlpha(0.98f));
+        g.fillRoundedRectangle(150.0f, 150.0f, 600.0f, 300.0f, 14.0f);
+        g.setColour(MixAuraLookAndFeel::accent);
+        g.drawRoundedRectangle(150.0f, 150.0f, 600.0f, 300.0f, 14.0f, 1.5f);
+        g.setColour(MixAuraLookAndFeel::text);
+        g.setFont(Font(FontOptions(25.0f, Font::bold)));
+        g.drawText("S-AUTOTUNE PREMIUM", 180, 170, 540, 36, Justification::centred);
+        g.setFont(Font(FontOptions(13.0f)));
+        g.drawText("Entre com o Gmail da compra e a chave de ativação SONIVEX.", 180, 198, 540, 20, Justification::centred);
+        g.setColour(Colour(0xfff2b84b));
+        g.drawText("O processamento de áudio é liberado após a validação da licença.", 180, 414, 540, 18, Justification::centred);
+    }
+
 }
 
 void AutoTuneEditor::drawTargetDial(Graphics& g, Rectangle<float> a) {
@@ -616,6 +692,25 @@ void AutoTuneEditor::drawDragonEye(Graphics& g, Rectangle<float> a) {
 }
 
 void AutoTuneEditor::timerCallback() {
+    if (licenseCheckFinished.exchange(false)) {
+        std::string message;
+        {
+            const std::lock_guard<std::mutex> lock(licenseMessageMutex);
+            message = licenseMessage;
+        }
+        licenseTokenPresent = proc.hasStoredLicenseCredentials();
+        setProcessingUiVisible(proc.isLicensed());
+        licenseStatus.setText(juce::String::fromUTF8(message.c_str()), dontSendNotification);
+        lastLicenseCheckMs = (uint64_t) juce::Time::getMillisecondCounterHiRes();
+    }
+
+    const auto nowMs = (uint64_t) juce::Time::getMillisecondCounterHiRes();
+    if (proc.isLicensed() && licenseTokenPresent && !licenseCheckRunning.load()
+        && nowMs - lastLicenseCheckMs >= 30ULL * 60ULL * 1000ULL) {
+        startLicenseTask(false);
+    }
+
+    if (!proc.isLicensed()) { repaint(); return; }
     const int activeQuality = (int) proc.apvts.getRawParameterValue(ParamIDs::quality)->load();
     liveBtn.setToggleState(activeQuality == 0, dontSendNotification);
     studioBtn.setToggleState(activeQuality == 1, dontSendNotification);
