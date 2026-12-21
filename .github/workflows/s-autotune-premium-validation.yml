@@ -41,7 +41,7 @@ jobs:
   windows-vst3:
     name: Build Windows VST3
     needs: dsp-cpu-latency
-    runs-on: windows-latest
+    runs-on: windows-2022
     defaults:
       run:
         working-directory: SONIVEX_MIXAURA_AT_007_SOURCE
