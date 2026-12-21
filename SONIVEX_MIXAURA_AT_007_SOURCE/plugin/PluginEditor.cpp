@@ -8,6 +8,95 @@ const Colour MixAuraLookAndFeel::panel { 0xff140b0a };
 const Colour MixAuraLookAndFeel::background { 0xff0a0606 };
 const Colour MixAuraLookAndFeel::text { 0xfff3e6dc };
 
+LicenseGateComponent::LicenseGateComponent() {
+    title.setText("SONIVEX MIXAURA AT 007", dontSendNotification);
+    title.setJustificationType(Justification::centred);
+    title.setFont(Font(FontOptions(25.0f, Font::bold)));
+    title.setColour(Label::textColourId, MixAuraLookAndFeel::text);
+    addAndMakeVisible(title);
+
+    subtitle.setText("Ativação de licença", dontSendNotification);
+    subtitle.setJustificationType(Justification::centred);
+    subtitle.setFont(Font(FontOptions(16.0f, Font::bold)));
+    subtitle.setColour(Label::textColourId, MixAuraLookAndFeel::accent);
+    addAndMakeVisible(subtitle);
+
+    gmailInput.setTextToShowWhenEmpty("Gmail cadastrado no MixAura ADM", Colour(0xff929ba6));
+    gmailInput.setColour(TextEditor::backgroundColourId, Colour(0xff090d12));
+    gmailInput.setColour(TextEditor::outlineColourId, Colour(0xff35404d));
+    gmailInput.setColour(TextEditor::focusedOutlineColourId, MixAuraLookAndFeel::accent);
+    gmailInput.setColour(TextEditor::textColourId, MixAuraLookAndFeel::text);
+    gmailInput.setFont(Font(FontOptions(16.0f)));
+    gmailInput.setInputRestrictions(120);
+    addAndMakeVisible(gmailInput);
+
+    keyInput.setTextToShowWhenEmpty("Chave universal SONIVEX", Colour(0xff929ba6));
+    keyInput.setColour(TextEditor::backgroundColourId, Colour(0xff090d12));
+    keyInput.setColour(TextEditor::outlineColourId, Colour(0xff35404d));
+    keyInput.setColour(TextEditor::focusedOutlineColourId, MixAuraLookAndFeel::accent);
+    keyInput.setColour(TextEditor::textColourId, MixAuraLookAndFeel::text);
+    keyInput.setFont(Font(FontOptions(16.0f)));
+    keyInput.setInputRestrictions(64, "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-");
+    addAndMakeVisible(keyInput);
+
+    activateButton.setColour(TextButton::buttonColourId, MixAuraLookAndFeel::accent);
+    activateButton.setColour(TextButton::textColourOffId, Colours::white);
+    activateButton.setColour(TextButton::buttonOnColourId, MixAuraLookAndFeel::accent.darker(0.15f));
+    activateButton.onClick = [this] {
+        if (onActivate) onActivate(gmailInput.getText().trim(), keyInput.getText().trim());
+    };
+    addAndMakeVisible(activateButton);
+
+    status.setText("Informe seu Gmail e sua chave de licença.", dontSendNotification);
+    status.setJustificationType(Justification::centred);
+    status.setFont(Font(FontOptions(13.0f)));
+    status.setColour(Label::textColourId, MixAuraLookAndFeel::text.withAlpha(0.9f));
+    addAndMakeVisible(status);
+
+    footer.setText("Use o Gmail cadastrado no painel. Nunca informe a senha do Google.", dontSendNotification);
+    footer.setJustificationType(Justification::centred);
+    footer.setFont(Font(FontOptions(11.0f)));
+    footer.setColour(Label::textColourId, MixAuraLookAndFeel::text.withAlpha(0.55f));
+    addAndMakeVisible(footer);
+}
+
+void LicenseGateComponent::setStatus(const String& message) {
+    status.setText(message, dontSendNotification);
+    const bool busy = message.containsIgnoreCase("verificando") || message.containsIgnoreCase("ativando");
+    activateButton.setEnabled(!busy);
+}
+
+void LicenseGateComponent::setCredentials(const String& gmail, const String& key) {
+    if (gmailInput.getText().isEmpty() && gmail.isNotEmpty())
+        gmailInput.setText(gmail, dontSendNotification);
+    if (keyInput.getText().isEmpty() && key.isNotEmpty())
+        keyInput.setText(key, dontSendNotification);
+}
+
+void LicenseGateComponent::paint(Graphics& g) {
+    g.fillAll(Colour(0xff070a0e));
+    auto card = getLocalBounds().toFloat().withSizeKeepingCentre(520.0f, 360.0f);
+    g.setColour(Colour(0xff111923));
+    g.fillRoundedRectangle(card, 14.0f);
+    g.setColour(MixAuraLookAndFeel::accent.withAlpha(0.85f));
+    g.fillRoundedRectangle(card.removeFromTop(4.0f), 2.0f);
+    g.setColour(Colour(0xff293544));
+    g.drawRoundedRectangle(getLocalBounds().toFloat().withSizeKeepingCentre(520.0f, 360.0f), 14.0f, 1.0f);
+}
+
+void LicenseGateComponent::resized() {
+    auto card = getLocalBounds().withSizeKeepingCentre(520, 360);
+    const int x = card.getX() + 34;
+    const int w = card.getWidth() - 68;
+    title.setBounds(x, card.getY() + 24, w, 34);
+    subtitle.setBounds(x, card.getY() + 62, w, 24);
+    gmailInput.setBounds(x, card.getY() + 108, w, 42);
+    keyInput.setBounds(x, card.getY() + 164, w, 42);
+    activateButton.setBounds(x + 70, card.getY() + 224, w - 140, 42);
+    status.setBounds(x, card.getY() + 275, w, 28);
+    footer.setBounds(x, card.getY() + 318, w, 20);
+}
+
 MixAuraLookAndFeel::MixAuraLookAndFeel() {
     setColour(ComboBox::backgroundColourId, Colour(0xff0c1118));
     setColour(ComboBox::outlineColourId, Colour(0xff26313f));
@@ -170,6 +259,14 @@ AutoTuneEditor::AutoTuneEditor(AutoTuneProcessor& p) : AudioProcessorEditor(p), 
     addAndMakeVisible(presetBox);
     addAndMakeVisible(presetLabel);
 
+    licenseGate.onActivate = [this](const String& gmail, const String& key) {
+        proc.activateLicense(gmail, key);
+        licenseGate.setStatus("Ativando a licença neste computador...");
+    };
+    licenseGate.setCredentials(proc.getSavedLicenseGmail(), proc.getSavedLicenseKey());
+    licenseGate.setStatus(proc.getLicenseMessage());
+    addAndMakeVisible(licenseGate);
+
     inHist.fill(-1.0f);
     outHist.fill(-1.0f);
     setSize(900, 580);
@@ -242,6 +339,7 @@ void AutoTuneEditor::resized() {
     bypassBtn.setBounds(20, 512, 90, 34);
     const int noteW = 54, noteX = 124;
     for (int i = 0; i < 12; ++i) noteBtns[(size_t) i].setBounds(noteX + i * (noteW + 4), 512, noteW, 34);
+    licenseGate.setBounds(getLocalBounds());
 }
 
 void AutoTuneEditor::paint(Graphics& g) {
@@ -616,6 +714,12 @@ void AutoTuneEditor::drawDragonEye(Graphics& g, Rectangle<float> a) {
 }
 
 void AutoTuneEditor::timerCallback() {
+    const bool showLicenseGate = !proc.isLicensed();
+    if (licenseGate.isVisible() != showLicenseGate)
+        licenseGate.setVisible(showLicenseGate);
+    if (showLicenseGate)
+        licenseGate.setStatus(proc.getLicenseMessage());
+
     const int activeQuality = (int) proc.apvts.getRawParameterValue(ParamIDs::quality)->load();
     liveBtn.setToggleState(activeQuality == 0, dontSendNotification);
     studioBtn.setToggleState(activeQuality == 1, dontSendNotification);
