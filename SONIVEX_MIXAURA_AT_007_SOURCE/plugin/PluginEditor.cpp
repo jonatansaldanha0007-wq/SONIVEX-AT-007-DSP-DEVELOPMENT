@@ -165,36 +165,6 @@ AutoTuneEditor::AutoTuneEditor(AutoTuneProcessor& p) : AudioProcessorEditor(p), 
     }
     presetBox.setSelectedId(proc.getCurrentProgram() + 1, dontSendNotification);
     presetBox.onChange = [this] { proc.setCurrentProgram(presetBox.getSelectedId() - 1); };
-    licenseEmail.setTextToShowWhenEmpty("Seu Gmail", Colour(0xff7f8b99));
-    licenseEmail.setInputRestrictions(254, "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@._+-");
-    licenseCode.setTextToShowWhenEmpty("Senha dos clientes ou chave do proprietário", Colour(0xff7f8b99));
-    licenseCode.setInputRestrictions(80, "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-");
-    addAndMakeVisible(licenseEmail);
-    addAndMakeVisible(licenseCode);
-    addAndMakeVisible(requestLicenseBtn);
-    addAndMakeVisible(activateLicenseBtn);
-    licenseStatus.setText("Ative sua licença para liberar o processamento de áudio.", dontSendNotification);
-    licenseStatus.setJustificationType(Justification::centred);
-    licenseStatus.setColour(Label::textColourId, Colour(0xffdfe6ee));
-    addAndMakeVisible(licenseStatus);
-    requestLicenseBtn.onClick = [this] {
-        juce::String message;
-        const bool sent = proc.requestLicenseApproval(licenseEmail.getText(), message);
-        licenseStatus.setText(message, dontSendNotification);
-        if (sent) licenseCode.grabKeyboardFocus();
-    };
-    activateLicenseBtn.onClick = [this] {
-        juce::String message;
-        if (proc.activateLicense(licenseEmail.getText(), licenseCode.getText(), message)) {
-            licenseTokenPresent = true;
-            licenseCheckDone = true;
-            licenseCheckTicks = 0;
-            licenseStatus.setText(message, dontSendNotification);
-            setProcessingUiVisible(true);
-            repaint();
-        } else licenseStatus.setText(message, dontSendNotification);
-    };
-
     presetLabel.setText("Preset", dontSendNotification);
     presetLabel.setFont(Font(FontOptions(14.0f, Font::bold)));
     addAndMakeVisible(presetBox);
@@ -203,8 +173,6 @@ AutoTuneEditor::AutoTuneEditor(AutoTuneProcessor& p) : AudioProcessorEditor(p), 
     inHist.fill(-1.0f);
     outHist.fill(-1.0f);
     setSize(900, 580);
-    licenseTokenPresent = proc.hasStoredLicenseToken();
-    setProcessingUiVisible(proc.isLicensed());
     dragonEye = ImageCache::getFromMemory(BinaryData::dragon_eye_png, BinaryData::dragon_eye_pngSize);
     nextBlinkMs = Time::getMillisecondCounterHiRes() + 2500.0;
     startTimerHz(60);
@@ -212,23 +180,7 @@ AutoTuneEditor::AutoTuneEditor(AutoTuneProcessor& p) : AudioProcessorEditor(p), 
 
 AutoTuneEditor::~AutoTuneEditor() {
     stopTimer();
-    if (licenseThread.joinable()) licenseThread.join();
     setLookAndFeel(nullptr);
-}
-
-void AutoTuneEditor::setProcessingUiVisible(bool visible) {
-    juce::Component* components[] = { &key.box, &key.label, &scale.box, &scale.label,
-        &mode.box, &mode.label, &autoKey.box, &autoKey.label, &retune.slider, &retune.label,
-        &humanize.slider, &humanize.label, &flex.slider, &flex.label, &vibrato.slider, &vibrato.label,
-        &tracking.slider, &tracking.label, &amount.slider, &amount.label, &bypassBtn, &autoKeyBtn,
-        &confirmScaleBtn, &liveBtn, &studioBtn, &modeHint, &keyStatus, &presetBox, &presetLabel };
-    for (auto* component : components) component->setVisible(visible);
-    for (auto& button : noteBtns) button.setVisible(visible);
-    licenseEmail.setVisible(!visible);
-    licenseCode.setVisible(!visible);
-    requestLicenseBtn.setVisible(!visible);
-    activateLicenseBtn.setVisible(!visible);
-    licenseStatus.setVisible(!visible);
 }
 
 void AutoTuneEditor::setupKnob(Knob& k, const String& id, const String& name) {
@@ -287,12 +239,6 @@ void AutoTuneEditor::resized() {
     keyStatus.setBounds(24, 432, 214, 20);
 
 
-    licenseEmail.setBounds(270, 220, 360, 34);
-    licenseCode.setBounds(270, 264, 360, 34);
-    requestLicenseBtn.setBounds(270, 310, 174, 36);
-    activateLicenseBtn.setBounds(456, 310, 174, 36);
-    licenseStatus.setBounds(210, 360, 480, 44);
-
     bypassBtn.setBounds(20, 512, 90, 34);
     const int noteW = 54, noteX = 124;
     for (int i = 0; i < 12; ++i) noteBtns[(size_t) i].setBounds(noteX + i * (noteW + 4), 512, noteW, 34);
@@ -334,19 +280,6 @@ void AutoTuneEditor::paint(Graphics& g) {
     drawTargetDial(g, dialArea);
     drawGraph(g, graphArea);
     drawMeters(g, meterArea);
-    if (!proc.isLicensed()) {
-        g.setColour(Colour(0xff080b10).withAlpha(0.97f));
-        g.fillRoundedRectangle(150.0f, 150.0f, 600.0f, 300.0f, 14.0f);
-        g.setColour(MixAuraLookAndFeel::accent);
-        g.drawRoundedRectangle(150.0f, 150.0f, 600.0f, 300.0f, 14.0f, 1.5f);
-        g.setColour(MixAuraLookAndFeel::text);
-        g.setFont(Font(FontOptions(25.0f, Font::bold)));
-        g.drawText("ATIVAÇÃO DO MIXAURA AUTO-TUNE", 180, 170, 540, 36, Justification::centred);
-        g.setFont(Font(FontOptions(13.0f)));
-        g.drawText("Solicite aprovação do seu Gmail ou informe sua senha de ativação.", 180, 198, 540, 20, Justification::centred);
-        g.setColour(Colour(0xfff2b84b));
-        g.drawText("O processamento de áudio fica bloqueado até a licença ser validada.", 180, 414, 540, 18, Justification::centred);
-    }
 }
 
 void AutoTuneEditor::drawTargetDial(Graphics& g, Rectangle<float> a) {
@@ -683,34 +616,6 @@ void AutoTuneEditor::drawDragonEye(Graphics& g, Rectangle<float> a) {
 }
 
 void AutoTuneEditor::timerCallback() {
-    if (licenseCheckFinished.exchange(false)) {
-        std::string message;
-        {
-            const std::lock_guard<std::mutex> lock(licenseMessageMutex);
-            message = licenseMessage;
-        }
-        licenseCheckDone = true;
-        licenseCheckTicks = 0;
-        setProcessingUiVisible(proc.isLicensed());
-        licenseStatus.setText(juce::String::fromUTF8(message.c_str()), dontSendNotification);
-    }
-
-    if (licenseTokenPresent && (!licenseCheckDone || ++licenseCheckTicks >= 1800)
-        && !licenseCheckRunning.exchange(true)) {
-        if (licenseThread.joinable()) licenseThread.join();
-        licenseThread = std::thread([this] {
-            juce::String message;
-            proc.validateStoredLicense(message);
-            {
-                const std::lock_guard<std::mutex> lock(licenseMessageMutex);
-                licenseMessage = message.toStdString();
-            }
-            licenseCheckFinished.store(true);
-            licenseCheckRunning.store(false);
-        });
-    }
-
-    if (!proc.isLicensed()) { repaint(); return; }
     const int activeQuality = (int) proc.apvts.getRawParameterValue(ParamIDs::quality)->load();
     liveBtn.setToggleState(activeQuality == 0, dontSendNotification);
     studioBtn.setToggleState(activeQuality == 1, dontSendNotification);
