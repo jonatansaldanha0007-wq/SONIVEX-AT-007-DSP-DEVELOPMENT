@@ -2,9 +2,7 @@
 #include "PluginProcessor.h"
 #include <juce_audio_utils/juce_audio_utils.h>
 #include <atomic>
-#include <mutex>
 #include <string>
-#include <thread>
 
 class MixAuraLookAndFeel : public juce::LookAndFeel_V4 {
 public:
@@ -45,7 +43,6 @@ private:
     float updateBlink(double nowMs);
     void drawGraph(juce::Graphics&, juce::Rectangle<float>);
     void drawMeters(juce::Graphics&, juce::Rectangle<float>);
-    void setProcessingUiVisible(bool visible);
 
     AutoTuneProcessor& proc;
     MixAuraLookAndFeel lnf;
@@ -58,17 +55,6 @@ private:
     std::array<juce::TextButton, 12> noteBtns;
     std::array<std::unique_ptr<ButtonAtt>, 12> noteAtts;
     juce::Label keyStatus, presetLabel;
-    juce::TextEditor licenseEmail, licenseCode;
-    juce::TextButton requestLicenseBtn { "Solicitar aprovação" }, activateLicenseBtn { "Ativar licença" };
-    juce::Label licenseStatus;
-    bool licenseCheckDone = false;
-    bool licenseTokenPresent = false;
-    int licenseCheckTicks = 0;
-    std::atomic<bool> licenseCheckRunning { false };
-    std::atomic<bool> licenseCheckFinished { false };
-    std::thread licenseThread;
-    std::mutex licenseMessageMutex;
-    std::string licenseMessage;
     juce::ComboBox presetBox;
 
     int lastPreset = -1;
