@@ -1,0 +1,30 @@
+name: VST3 Windows x64
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: SONIVEX_MIXAURA_AT_007_SOURCE } }
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ninja-build
+      - run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DMIXAURA_BUILD_PLUGIN=OFF -DMIXAURA_ENABLE_SLOW_TESTS=OFF
+      - run: cmake --build build --parallel 2
+      - run: ctest --test-dir build --output-on-failure | tee ctest.log
+      - uses: actions/upload-artifact@v4
+        with: { name: test-report, path: SONIVEX_MIXAURA_AT_007_SOURCE/ctest.log }
+  windows-vst3:
+    needs: tests
+    runs-on: windows-latest
+    defaults: { run: { working-directory: SONIVEX_MIXAURA_AT_007_SOURCE } }
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -S . -B build -G "Visual Studio 17 2022" -A x64 -DMIXAURA_BUILD_PLUGIN=ON -DMIXAURA_ENABLE_SLOW_TESTS=OFF
+      - run: cmake --build build --config Release --target MixAuraAutoTune007_VST3 --parallel 2
+      - run: Get-ChildItem -Recurse build/MixAuraAutoTune007_artefacts/Release/VST3 | Select FullName,Length
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SONIVEX-MixAura-AT-007-Windows-x64-VST3
+          path: SONIVEX_MIXAURA_AT_007_SOURCE/build/MixAuraAutoTune007_artefacts/Release/VST3/
+          if-no-files-found: error
