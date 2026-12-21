@@ -2,6 +2,7 @@
 #include "ed25519.h"
 
 #include <array>
+#include <cstring>
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -62,7 +63,6 @@ juce::String SonivexUniversalLicenseClient::randomHex(size_t bytes) {
     if (bytes == 0 || bytes > 1024 || !randomBytes(data.data(), (ULONG) data.size())) return {};
     static constexpr char hex[] = "0123456789abcdef";
     juce::String result;
-    result.preallocateBytes((int) (bytes * 2));
     for (auto b : data) {
         result += hex[(b >> 4) & 0x0f];
         result += hex[b & 0x0f];
