@@ -30,7 +30,7 @@ static bool runOne(double sr, QualityMode q, const PresetDef& pr) {
 }
 int main(){
     int failed=0;
-    if(kPresets.size()!=35){std::puts("FAIL preset count");++failed;}
+    if(kPresets.size()!=45){std::puts("FAIL preset count");++failed;}
     for(const auto& p:kPresets){
         if(p.amount<99.9f || p.retuneMs>8.0f || p.flexTune>12.0f || p.humanize>5.0f){
             std::printf("FAIL preset profile: %s\n",p.name); ++failed;
