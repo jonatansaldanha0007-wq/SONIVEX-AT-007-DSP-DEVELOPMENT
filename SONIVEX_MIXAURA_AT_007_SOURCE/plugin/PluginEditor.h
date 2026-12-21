@@ -2,6 +2,9 @@
 #include "PluginProcessor.h"
 #include <juce_audio_utils/juce_audio_utils.h>
 #include <atomic>
+#include <mutex>
+#include <string>
+#include <thread>
 #include <string>
 
 class MixAuraLookAndFeel : public juce::LookAndFeel_V4 {
@@ -35,6 +38,8 @@ private:
     };
 
     void timerCallback() override;
+    void setProcessingUiVisible(bool visible);
+    void startLicenseTask(bool activate, const juce::String& gmail = {}, const juce::String& key = {});
     void setupKnob(Knob&, const juce::String& id, const juce::String& name);
     void setupCombo(Combo&, const juce::String& id, const juce::String& name);
     void drawTargetDial(juce::Graphics&, juce::Rectangle<float>);
@@ -55,6 +60,16 @@ private:
     std::array<juce::TextButton, 12> noteBtns;
     std::array<std::unique_ptr<ButtonAtt>, 12> noteAtts;
     juce::Label keyStatus, presetLabel;
+    juce::TextEditor licenseEmail, licenseKey;
+    juce::TextButton activateLicenseBtn { "Ativar licença" };
+    juce::Label licenseStatus;
+    bool licenseTokenPresent = false;
+    bool licenseCheckFinished = false;
+    std::atomic<bool> licenseCheckRunning { false };
+    std::thread licenseThread;
+    std::mutex licenseMessageMutex;
+    std::string licenseMessage;
+    uint64_t lastLicenseCheckMs = 0;
     juce::ComboBox presetBox;
 
     int lastPreset = -1;
