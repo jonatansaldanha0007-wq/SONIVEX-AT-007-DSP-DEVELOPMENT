@@ -536,10 +536,21 @@ void MixAuraLicenseClient::processValidation() {
         gmail = savedGmail;
         key = savedKey;
     }
+    bool reloadedCredentials = false;
+    if (gmail.isEmpty() || key.isEmpty()) {
+        reloadedCredentials = loadCredentials();
+        {
+            std::lock_guard<std::mutex> lock(credentialMutex);
+            gmail = savedGmail;
+            key = savedKey;
+        }
+    }
     if (gmail.isEmpty() || key.isEmpty()) {
         setState(State::NeedsActivation, "Informe o Gmail cadastrado e sua chave de ativação.", false);
         return;
     }
+    // Outras instancias do mesmo DAW podem ter acabado de salvar a chave/cache.
+    if (reloadedCredentials && loadCachedGrant()) return;
 
     const auto nonce = createNonce();
     const auto reply = requestServer("validate", gmail, key, nonce);
@@ -591,6 +602,7 @@ void MixAuraLicenseClient::run() {
         else if (job == Job::Validate)
             processValidation();
 
-        nextValidation = std::chrono::steady_clock::now() + std::chrono::minutes(10);
+        nextValidation = std::chrono::steady_clock::now()
+            + (state.load() == State::NeedsActivation ? std::chrono::seconds(30) : std::chrono::minutes(10));
     }
 }
