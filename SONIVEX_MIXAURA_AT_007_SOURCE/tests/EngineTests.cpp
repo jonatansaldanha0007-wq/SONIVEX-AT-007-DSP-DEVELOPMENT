@@ -367,9 +367,9 @@ static void testPresets() {
         std::printf("       %-22s %8.2f %8.2fx %8.3f %6d\n", kPresets[k].name, err, step / inStep, peak, octave);
         if (k == 0) naturalErr = err;
         if (std::string(kPresets[k].name) == "Auto-Tune Trap Pesado") strongestErr = err;
-        if (finite && peak < 1.0 && step < inStep * 1.8 && octave == 0) ++ok;
+        if (finite && peak < 1.0 && step < inStep * 1.8 && octave == 0 && err < 25.0) ++ok;
     }
-    check(ok == (int) kPresets.size(), "Presets: todos sem NaN/clique/estouro/oitava", ok, "/45");
+    check(ok == (int) kPresets.size(), "Presets: erro <25c, sem NaN/clique/estouro/oitava", ok, "/45");
     check(strongestErr < naturalErr, "Presets: Hard Trap corrige mais que Natural Vocal", strongestErr, "cents");
 }
 
@@ -377,9 +377,14 @@ static void testPresets() {
 static void testTwentyThousandStressCases() {
     TuneEngine e;
     e.prepare(SR, QualityMode::LowLatency);
-    std::vector<float> signal(20000);
+    constexpr int kCases = 20000;
+    constexpr int kBlockSize = 320; // >= one analysis hop at 48 kHz
+    std::vector<float> signal((size_t) kBlockSize);
     int scenarioChecks = 0;
-    for (int i = 0; i < 20000; ++i) {
+    int finiteSamples = 0;
+    double phase = 0.0;
+
+    for (int i = 0; i < kCases; ++i) {
         EngineParams p;
         p.key = i % 12;
         p.scale = (ScaleType) (i % (int) ScaleType::NumScales);
@@ -390,7 +395,11 @@ static void testTwentyThousandStressCases() {
         p.naturalVibrato = (float) ((i * 19) % 101) / 100.0f;
         p.tracking = (float) ((i * 23) % 101) / 100.0f;
         p.mode = (i % 5 == 0) ? CorrectionMode::HardTune : CorrectionMode::Natural;
+        p.autoKey = (i % 3 == 0) ? AutoKeyMode::Detect : AutoKeyMode::Off;
+        p.scaleConfirmed = (i % 2) == 0;
+        p.bypass = (i % 11) == 0;
         p.enabledNotes = (uint16_t) (1u << (i % 12));
+
         const uint16_t mask = allowedNotes(p.key, p.scale, p.enabledNotes);
         const bool valid = p.key >= 0 && p.key < 12
             && p.retuneMs >= 0.0f && p.retuneMs <= 400.0f
@@ -400,30 +409,32 @@ static void testTwentyThousandStressCases() {
             && p.naturalVibrato >= 0.0f && p.naturalVibrato <= 1.0f
             && p.tracking >= 0.0f && p.tracking <= 1.0f
             && (mask & 0xF000u) == 0;
-        if (valid) ++scenarioChecks;
 
-        // 10k amostras de voz sintetica, variando fundamental e nivel.
-        const int offset = i;
-        const double f = 90.0 * std::pow(2.0, (double)(i % 60) / 12.0);
-        const float amplitude = 0.04f + 0.18f * (float)(i % 97) / 96.0f;
-        const double phase = 6.283185307 * f * offset / SR;
-        signal[(size_t) offset] = amplitude * (float) (std::sin(phase) + 0.22 * std::sin(2.0 * phase));
+        // Agora cada combinacao e realmente aplicada ao motor e processa um bloco
+        // completo, contendo ao menos um novo ciclo de analise em 48 kHz.
+        e.setParams(p);
+        const double f = 70.0 * std::pow(2.0, (double) (i % 36) / 12.0);
+        const float amplitude = 0.04f + 0.18f * (float) (i % 97) / 96.0f;
+        for (int n = 0; n < kBlockSize; ++n) {
+            phase += 6.283185307179586 * f / SR;
+            signal[(size_t) n] = amplitude * (float) (std::sin(phase) + 0.22 * std::sin(2.0 * phase));
+        }
+
+        float* ch[1] = { signal.data() };
+        e.process(ch, 1, kBlockSize);
+
+        bool blockFinite = true;
+        float peak = 0.0f;
+        for (float v : signal) {
+            if (std::isfinite(v)) ++finiteSamples;
+            else blockFinite = false;
+            if (std::isfinite(v)) peak = std::max(peak, std::abs(v));
+        }
+        if (valid && blockFinite && peak < 2.0f) ++scenarioChecks;
     }
-    EngineParams finalParams;
-    finalParams.scale = ScaleType::Chromatic;
-    finalParams.retuneMs = 8.0f;
-    finalParams.amount = 1.0f;
-    finalParams.flexTune = 0.0f;
-    finalParams.humanize = 0.0f;
-    finalParams.naturalVibrato = 0.25f;
-    finalParams.tracking = 0.6f;
-    e.setParams(finalParams);
-    float* ch[1] = { signal.data() };
-    e.process(ch, 1, (int) signal.size());
-    int finiteSamples = 0;
-    for (float v : signal) if (std::isfinite(v)) ++finiteSamples;
-    check(scenarioChecks == 20000, "Stress: 20.000 combinacoes de parametros/escalas", scenarioChecks, "/20000");
-    check(finiteSamples == (int) signal.size(), "Stress DSP: saida finita em 20.000 amostras", finiteSamples, "amostras");
+
+    check(scenarioChecks == kCases, "Stress: 20.000 combinacoes aplicadas ao DSP", scenarioChecks, "/20000");
+    check(finiteSamples == kCases * kBlockSize, "Stress DSP: todas as amostras finitas", finiteSamples, "amostras");
 }
 
 int main(int argc, char** argv) {
