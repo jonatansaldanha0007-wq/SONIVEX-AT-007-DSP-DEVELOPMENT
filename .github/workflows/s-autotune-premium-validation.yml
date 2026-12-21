@@ -1,0 +1,65 @@
+name: S-Autotune Premium — DSP, CPU, Latency and VST3
+
+on:
+  push:
+    branches:
+      - s-autotune-premium
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dsp-cpu-latency:
+    name: DSP + 200k LIVE/STUDIO benchmark
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: SONIVEX_MIXAURA_AT_007_SOURCE
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build
+      - name: Configure DSP tests
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DMIXAURA_BUILD_PLUGIN=OFF -DMIXAURA_ENABLE_SLOW_TESTS=OFF
+      - name: Build all DSP test targets
+        run: cmake --build build --parallel 2
+      - name: Run DSP, PSOLA, regression, stress and 200k CPU/latency tests
+        shell: bash
+        run: |
+          set -o pipefail
+          ctest --test-dir build --output-on-failure --verbose | tee validation.log
+      - name: Upload numerical test and benchmark report
+        uses: actions/upload-artifact@v4
+        with:
+          name: S-Autotune-Premium-DSP-CPU-Latency-Report
+          path: SONIVEX_MIXAURA_AT_007_SOURCE/validation.log
+          if-no-files-found: error
+
+  windows-vst3:
+    name: Build Windows VST3
+    needs: dsp-cpu-latency
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: SONIVEX_MIXAURA_AT_007_SOURCE
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure JUCE VST3
+        run: cmake -S . -B build -G "Visual Studio 17 2022" -A x64 -DMIXAURA_BUILD_PLUGIN=ON -DMIXAURA_ENABLE_SLOW_TESTS=OFF
+      - name: Compile VST3
+        run: cmake --build build --config Release --target MixAuraAutoTune007_VST3 --parallel 2
+      - name: Verify VST3 output
+        shell: pwsh
+        run: |
+          $plugin = Get-ChildItem -Recurse build/MixAuraAutoTune007_artefacts/Release/VST3
+          if (-not $plugin) { throw "VST3 artifact not found" }
+          $plugin | Select-Object FullName, Length | Format-Table
+      - name: Upload Windows VST3
+        uses: actions/upload-artifact@v4
+        with:
+          name: S-Autotune-Premium-Windows-x64-VST3
+          path: SONIVEX_MIXAURA_AT_007_SOURCE/build/MixAuraAutoTune007_artefacts/Release/VST3/
+          if-no-files-found: error
