@@ -1,0 +1,2 @@
+PASS: samples=142076 rms=0.150163 max_sample_step=0.070063
+exit=0
