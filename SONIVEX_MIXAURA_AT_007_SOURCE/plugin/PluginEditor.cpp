@@ -193,7 +193,10 @@ AutoTuneEditor::AutoTuneEditor(AutoTuneProcessor& p) : AudioProcessorEditor(p), 
     setSize(900, 580);
     licenseTokenPresent = proc.hasStoredLicenseCredentials();
     setProcessingUiVisible(proc.isLicensed());
-    if (licenseTokenPresent && !proc.isLicensed()) {
+    lastLicenseUiState = proc.isLicensed();
+    startupValidationWasRunning = proc.isLicenseValidationRunning();
+    activateLicenseBtn.setEnabled(!startupValidationWasRunning);
+    if (licenseTokenPresent && !proc.isLicensed() && !startupValidationWasRunning) {
         licenseStatus.setText("Verificando licença salva...", dontSendNotification);
         startLicenseTask(false);
     }
@@ -699,12 +702,30 @@ void AutoTuneEditor::timerCallback() {
             message = licenseMessage;
         }
         licenseTokenPresent = proc.hasStoredLicenseCredentials();
-        setProcessingUiVisible(proc.isLicensed());
+        lastLicenseUiState = proc.isLicensed();
+        setProcessingUiVisible(lastLicenseUiState);
         licenseStatus.setText(juce::String::fromUTF8(message.c_str()), dontSendNotification);
         lastLicenseCheckMs = (uint64_t) juce::Time::getMillisecondCounterHiRes();
     }
 
+    const bool startupRunning = proc.isLicenseValidationRunning();
+    if (startupValidationWasRunning && !startupRunning) {
+        startupValidationWasRunning = false;
+        if (!proc.isLicensed())
+            licenseStatus.setText("Não foi possível validar a licença salva. Confira a conexão ou informe a chave.", dontSendNotification);
+    }
+    activateLicenseBtn.setEnabled(!startupRunning && !licenseCheckRunning.load());
+
     const auto nowMs = (uint64_t) juce::Time::getMillisecondCounterHiRes();
+    const bool currentlyLicensed = proc.isLicensed();
+    if (currentlyLicensed != lastLicenseUiState) {
+        lastLicenseUiState = currentlyLicensed;
+        setProcessingUiVisible(currentlyLicensed);
+        if (currentlyLicensed) {
+            licenseStatus.setText("Licença SONIVEX validada.", dontSendNotification);
+            lastLicenseCheckMs = nowMs;
+        }
+    }
     if (proc.isLicensed() && licenseTokenPresent && !licenseCheckRunning.load()
         && nowMs - lastLicenseCheckMs >= 30ULL * 60ULL * 1000ULL) {
         startLicenseTask(false);
