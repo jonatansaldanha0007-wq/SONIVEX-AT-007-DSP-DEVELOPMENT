@@ -40,7 +40,7 @@ private:
 
     void timerCallback() override;
     void setProcessingUiVisible(bool visible);
-    void startLicenseTask(bool activate, const juce::String& gmail = {}, const juce::String& key = {});
+    void startLicenseTask(bool activate, const juce::String& gmail = {}, const juce::String& activationKey = {});
     void setupKnob(Knob&, const juce::String& id, const juce::String& name);
     void setupCombo(Combo&, const juce::String& id, const juce::String& name);
     void drawTargetDial(juce::Graphics&, juce::Rectangle<float>);
