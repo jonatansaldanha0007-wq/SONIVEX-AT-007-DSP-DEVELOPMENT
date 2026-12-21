@@ -8,6 +8,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: mixaura-at007-audit-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   linux-dsp-audit:
     runs-on: ubuntu-latest
