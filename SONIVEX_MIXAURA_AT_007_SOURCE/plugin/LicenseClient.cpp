@@ -65,7 +65,7 @@ bool postJsonToPanel(const std::string& body, std::string& response) {
                                   WINHTTP_NO_PROXY_BYPASS, 0));
     if (session.value == nullptr) return false;
 
-    WinHttpSetTimeouts(session.value, 2000, 2000, 3000, 3000);
+    WinHttpSetTimeouts(session.value, 2000, 2000, 2000, 2000);
 
     const std::wstring host(kPanelHost, kPanelHost + std::strlen(kPanelHost));
     WinHandle connection(WinHttpConnect(session.value, host.c_str(),
@@ -372,7 +372,7 @@ bool MixAuraLicenseClient::verifySignedPayload(const juce::String& payload,
     if (cached) {
         // Cache pode ter horas de idade; só rejeita relógio local retrocedido.
         if (nowMs < serverMs - 5 * 60 * 1000) return false;
-    } else if (nowMs + 5 * 60 * 1000 < serverMs || nowMs - 5 * 60 * 1000 > serverMs) {
+    } else if (nowMs + 5 * 60 * 1000 < serverMs) {
         return false;
     }
 
