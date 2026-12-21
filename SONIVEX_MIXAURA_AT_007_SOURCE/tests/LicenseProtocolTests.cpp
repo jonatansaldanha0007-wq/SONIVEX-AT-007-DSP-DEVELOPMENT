@@ -5,13 +5,13 @@
 
 namespace {
 constexpr char kPublicKey[] = "pUWeIZzaqh78g7QqgYTMSsVl1IAJpyV7PA60YlqGwzM=";
-constexpr char kSignature[] = "tUBhLnavnmXnOgfLUOFNK0gMUoHHuzKrssydFoyHWT9AM0IsOpAKTunZ67oCl7e8LCGOZRWKo5CN9ojLgeICDQ==";
+constexpr char kSignature[] = "TqYChPlo7czbLZy1V4sEfmWGN/bjZW/dfZWPZDayH96WuM4LdNHyvXNbdcRnunkIQ2YPnaZp+Ya1sTmyPwzTCw==";
 const std::string kPayload =
     "{\"valid\":true,\"code\":\"OK\",\"message\":\"Universal license validated.\","
     "\"licenseType\":\"Permanente\",\"trialStartedAt\":null,\"expiresAt\":null,"
     "\"remainingSeconds\":null,\"serverTime\":\"2026-12-21T01:52:31.482Z\","
     "\"offlineValidUntil\":\"2026-12-22T01:52:31.482Z\","
-    "\"deviceHash\":\"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\","
+    "\"deviceHash\":\"4311497d780ec04e3b7d7fff0209b7656c260d4dd0a50bf89901705502f048f5\","
     "\"productCode\":\"mixaura-auto-tune\",\"action\":\"validate\","
     "\"requestNonce\":\"a1b2c3d4e5f60718293a4b5c6d7e8f90\"}";
 }
@@ -62,6 +62,24 @@ int main() {
         return 1;
     }
     std::cout << "[PASS] modified requestNonce rejected\n";
+
+    const std::string deviceMaterial = "sonivex-universal-device-v1:0123456789abcdef0123456789abcdef";
+    unsigned char deviceDigest[crypto_hash_sha256_BYTES] {};
+    crypto_hash_sha256(deviceDigest,
+                       reinterpret_cast<const unsigned char*>(deviceMaterial.data()),
+                       deviceMaterial.size());
+    static constexpr char hex[] = "0123456789abcdef";
+    std::string deviceHashHex;
+    for (unsigned char byte : deviceDigest) {
+        deviceHashHex += hex[(byte >> 4) & 0x0f];
+        deviceHashHex += hex[byte & 0x0f];
+    }
+    if (deviceHashHex != "4311497d780ec04e3b7d7fff0209b7656c260d4dd0a50bf89901705502f048f5"
+        || kPayload.find(deviceHashHex) == std::string::npos) {
+        std::cerr << "[FAIL] device identity hash differs from server SHA-256\n";
+        return 1;
+    }
+    std::cout << "[PASS] device identity hash matches server SHA-256\n";
 
     if (kPayload.find("\"productCode\":\"mixaura-auto-tune\"") == std::string::npos
         || kPayload.find("\"action\":\"validate\"") == std::string::npos
