@@ -64,7 +64,7 @@ private:
     juce::TextButton activateLicenseBtn { "Ativar licença" };
     juce::Label licenseStatus;
     bool licenseTokenPresent = false;
-    bool licenseCheckFinished = false;
+    std::atomic<bool> licenseCheckFinished { false };
     std::atomic<bool> licenseCheckRunning { false };
     std::thread licenseThread;
     std::mutex licenseMessageMutex;
