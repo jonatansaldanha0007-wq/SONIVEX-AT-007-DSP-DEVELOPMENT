@@ -133,12 +133,9 @@ MixAuraLicenseClient::MixAuraLicenseClient()
 
     if (savedKey.isNotEmpty() && savedGmail.isNotEmpty()) {
         if (!cached) setState(State::Checking, "Verificando sua licença SONIVEX...", false);
+        // Atraso curto para que a varredura inicial do host nao dispare uma
+        // requisicao de rede se o DAW criar e destruir o plugin imediatamente.
         startThread();
-        {
-            std::lock_guard<std::mutex> lock(jobMutex);
-            pendingJob = Job::Validate;
-        }
-        jobCv.notify_one();
     } else {
         setState(State::NeedsActivation, "Informe o Gmail cadastrado e sua chave de ativação.", false);
         startThread();
@@ -385,7 +382,9 @@ bool MixAuraLicenseClient::verifySignedPayload(const juce::String& payload,
         return false;
 
     const auto offlineUntil = juce::Time::fromISO8601(object->getProperty("offlineValidUntil").toString());
-    if (offlineUntil.toMilliseconds() <= nowMs || offlineUntil.toMilliseconds() < serverMs)
+    if (offlineUntil.toMilliseconds() <= 0 || offlineUntil.toMilliseconds() < serverMs)
+        return false;
+    if (cached && offlineUntil.toMilliseconds() <= nowMs)
         return false;
 
     return true;
@@ -567,7 +566,7 @@ void MixAuraLicenseClient::processValidation() {
 }
 
 void MixAuraLicenseClient::run() {
-    auto nextValidation = std::chrono::steady_clock::now() + std::chrono::minutes(10);
+    auto nextValidation = std::chrono::steady_clock::now() + std::chrono::seconds(2);
 
     while (!threadShouldExit()) {
         Job job = Job::None;
