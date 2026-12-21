@@ -223,13 +223,13 @@ void AutoTuneEditor::setProcessingUiVisible(bool visible) {
     licenseStatus.setVisible(!visible);
 }
 
-void AutoTuneEditor::startLicenseTask(bool activate, const juce::String& gmail, const juce::String& key) {
+void AutoTuneEditor::startLicenseTask(bool activate, const juce::String& gmail, const juce::String& activationKey) {
     if (licenseCheckRunning.exchange(true)) return;
     if (licenseThread.joinable()) licenseThread.join();
     licenseCheckFinished.store(false);
-    licenseThread = std::thread([this, activate, gmail, key] {
+    licenseThread = std::thread([this, activate, gmail, activationKey] {
         juce::String message;
-        if (activate) proc.activateLicense(gmail, key, message);
+        if (activate) proc.activateLicense(gmail, activationKey, message);
         else proc.validateStoredLicense(message);
         {
             const std::lock_guard<std::mutex> lock(licenseMessageMutex);
