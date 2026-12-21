@@ -39,7 +39,8 @@ juce::String bytesToHex(const unsigned char* bytes, size_t count) {
 
 bool getPinnedPublicKey(std::array<unsigned char, crypto_sign_PUBLICKEYBYTES>& key) {
     juce::MemoryBlock decoded;
-    if (!juce::Base64::convertFromBase64(decoded, kPinnedPublicKeyB64)
+    juce::MemoryOutputStream decodedStream(decoded, false);
+    if (!juce::Base64::convertFromBase64(decodedStream, kPinnedPublicKeyB64)
         || decoded.getSize() != key.size())
         return false;
 
@@ -354,7 +355,8 @@ bool MixAuraLicenseClient::verifySignedPayload(const juce::String& payload,
     if (!getPinnedPublicKey(publicKey)) return false;
 
     juce::MemoryBlock signatureBytes;
-    if (!juce::Base64::convertFromBase64(signatureBytes, signature)
+    juce::MemoryOutputStream signatureStream(signatureBytes, false);
+    if (!juce::Base64::convertFromBase64(signatureStream, signature)
         || signatureBytes.getSize() != crypto_sign_BYTES)
         return false;
 
