@@ -326,9 +326,9 @@ void AutoTuneEditor::paint(Graphics& g) {
     g.drawText("SONIVEX AUDIO LABS", 300, 14, 300, 20, Justification::centred);
     g.setFont(Font(FontOptions(40.0f, Font::bold | Font::italic)));
     g.setColour(MixAuraLookAndFeel::text);
-    g.drawText("Auto-Tune", 270, 32, 260, 46, Justification::right);
+    g.drawText("S-Autotune", 260, 32, 300, 46, Justification::right);
     g.setColour(MixAuraLookAndFeel::accent);
-    g.drawText("007", 536, 32, 100, 46, Justification::left);
+    g.drawText("PREMIUM", 568, 40, 160, 34, Justification::left);
     g.setColour(MixAuraLookAndFeel::text.withAlpha(0.7f));
     g.setFont(Font(FontOptions(11.0f)));
     g.drawText("C O R R E C A O   D E   A F I N A C A O   P R O F I S S I O N A L", 230, 80, 440, 16, Justification::centred);
