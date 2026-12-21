@@ -240,8 +240,8 @@ juce::var SonivexUniversalLicenseClient::post(const juce::String& action,
 
 bool SonivexUniversalLicenseClient::verifyCachedPayload(const juce::String& payloadText,
                                                          const juce::String& signatureText) const {
-    juce::MemoryBlock signature;
-    if (!juce::Base64::convertFromBase64(signature, signatureText) || signature.getSize() != 64) return false;
+    juce::MemoryOutputStream signature;
+    if (!juce::Base64::convertFromBase64(signature, signatureText) || signature.getDataSize() != 64) return false;
     const auto* message = reinterpret_cast<const unsigned char*>(payloadText.toRawUTF8());
     const auto messageSize = (size_t) payloadText.getNumBytesAsUTF8();
     return ed25519_verify(static_cast<const unsigned char*>(signature.getData()),
