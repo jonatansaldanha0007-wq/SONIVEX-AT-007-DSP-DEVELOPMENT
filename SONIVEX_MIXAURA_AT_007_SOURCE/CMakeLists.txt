@@ -72,11 +72,17 @@ target_link_libraries(robotic_regression_tests PRIVATE mixaura_engine)
 add_executable(psola_boundary_tests tests/PsolaBoundaryTests.cpp)
 target_link_libraries(psola_boundary_tests PRIVATE mixaura_engine)
 
+# 200.000 blocos cronometrados: 100.000 em LIVE e 100.000 em STUDIO.
+add_executable(live_cpu_latency_benchmark tests/live_cpu_latency_benchmark.cpp)
+target_link_libraries(live_cpu_latency_benchmark PRIVATE mixaura_engine)
+
 include(CTest)
 if(BUILD_TESTING)
     add_test(NAME robotic_regression COMMAND robotic_regression_tests)
     add_test(NAME psola_boundary COMMAND psola_boundary_tests)
     add_test(NAME dsp_stress_20000_blocks COMMAND stress_20000_blocks)
+    add_test(NAME live_cpu_latency_200k COMMAND live_cpu_latency_benchmark)
+    set_tests_properties(live_cpu_latency_200k PROPERTIES TIMEOUT 900)
     if(MIXAURA_ENABLE_SLOW_TESTS)
         add_test(NAME exhaustive_engine_tests COMMAND engine_tests)
         set_tests_properties(exhaustive_engine_tests PROPERTIES LABELS "slow")
