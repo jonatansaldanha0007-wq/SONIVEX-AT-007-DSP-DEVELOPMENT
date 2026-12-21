@@ -15,8 +15,6 @@
 #endif
 
 namespace {
-constexpr char kPanelHost[] = "7rkslqz24g.zite.so";
-constexpr char kPanelPath[] = "/api/v2/universal";
 constexpr char kProductCode[] = "mixaura-auto-tune";
 constexpr char kPinnedPublicKeyB64[] = "pUWeIZzaqh78g7QqgYTMSsVl1IAJpyV7PA60YlqGwzM=";
 constexpr size_t kMaxResponseBytes = 64 * 1024;
