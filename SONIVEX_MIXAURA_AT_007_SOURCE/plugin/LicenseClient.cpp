@@ -4,6 +4,7 @@
 #include <array>
 #include <chrono>
 #include <cstring>
+#include <limits>
 #include <string>
 #include <vector>
 
@@ -64,7 +65,7 @@ bool postJsonToPanel(const std::string& body, std::string& response) {
                                   WINHTTP_NO_PROXY_BYPASS, 0));
     if (session.value == nullptr) return false;
 
-    WinHttpSetTimeouts(session.value, 3000, 3000, 5000, 5000);
+    WinHttpSetTimeouts(session.value, 2000, 2000, 3000, 3000);
 
     const std::wstring host(kPanelHost, kPanelHost + std::strlen(kPanelHost));
     WinHandle connection(WinHttpConnect(session.value, host.c_str(),
@@ -370,8 +371,13 @@ bool MixAuraLicenseClient::verifySignedPayload(const juce::String& payload,
     const auto serverTime = juce::Time::fromISO8601(object->getProperty("serverTime").toString());
     const auto serverMs = serverTime.toMilliseconds();
     const auto nowMs = juce::Time::getCurrentTime().toMilliseconds();
-    if (serverMs <= 0 || nowMs + 5 * 60 * 1000 < serverMs || nowMs < serverMs - 5 * 60 * 1000)
+    if (serverMs <= 0) return false;
+    if (cached) {
+        // Cache pode ter horas de idade; só rejeita relógio local retrocedido.
+        if (nowMs < serverMs - 5 * 60 * 1000) return false;
+    } else if (nowMs + 5 * 60 * 1000 < serverMs || nowMs - 5 * 60 * 1000 > serverMs) {
         return false;
+    }
 
     if (!(bool) object->getProperty("valid")) return true;
 
