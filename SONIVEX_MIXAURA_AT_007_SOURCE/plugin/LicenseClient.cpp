@@ -113,8 +113,8 @@ juce::String SonivexUniversalLicenseClient::unprotectFile(const juce::File& file
     DATA_BLOB output {};
     if (!CryptUnprotectData(&input, nullptr, &entropy, nullptr, nullptr,
                             CRYPTPROTECT_UI_FORBIDDEN, &output)) return {};
-    juce::String result = juce::String::fromUTF8(reinterpret_cast<const char*>(output.pbData),
-                                                 (int) output.cbData);
+    const std::string plaintext(reinterpret_cast<const char*>(output.pbData), output.cbData);
+    juce::String result = juce::String::fromUTF8(plaintext.c_str());
     SecureZeroMemory(output.pbData, output.cbData);
     LocalFree(output.pbData);
     return result;
@@ -231,7 +231,7 @@ juce::var SonivexUniversalLicenseClient::post(const juce::String& action,
     WinHttpCloseHandle(connection);
     WinHttpCloseHandle(session);
     if (response.empty()) return {};
-    return juce::JSON::parse(juce::String::fromUTF8(response.data(), (int) response.size()));
+    return juce::JSON::parse(juce::String::fromUTF8(response.c_str()));
 #else
     juce::ignoreUnused(action, credentials, device, nonce);
     return {};
