@@ -48,6 +48,7 @@ endif()
 if(MIXAURA_BUILD_PLUGIN)
 juce_add_plugin(MixAuraAutoTune007
     COMPANY_NAME "SONIVEX AUDIO LABS"
+    BUNDLE_ID "com.sonivex.audio.sautotunepremium"
     PRODUCT_NAME "S-Autotune Premium"
     PLUGIN_MANUFACTURER_CODE Mxau
     PLUGIN_CODE At07
