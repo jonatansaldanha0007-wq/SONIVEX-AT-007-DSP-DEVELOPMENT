@@ -62,7 +62,7 @@ LicenseGateComponent::LicenseGateComponent() {
 
 void LicenseGateComponent::setStatus(const String& message) {
     status.setText(message, dontSendNotification);
-    const bool busy = message.containsIgnoreCase("verificando") || message.containsIgnoreCase("ativando");
+    const bool busy = message.toLowerCase().contains("verificando") || message.toLowerCase().contains("ativando");
     activateButton.setEnabled(!busy);
 }
 
