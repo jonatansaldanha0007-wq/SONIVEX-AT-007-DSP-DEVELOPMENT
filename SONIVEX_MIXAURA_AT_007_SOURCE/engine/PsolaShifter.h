@@ -78,11 +78,11 @@ public:
                 // quando o periodo muda continuamente durante vibrato/portamento.
                 const float windowPos = std::clamp((k * invT + 1.0f) * 0.5f * kWindowSize,
                                                    0.0f, (float) kWindowSize);
-                const int wi = (int) windowPos;
-                const int wi1 = std::min(wi + 1, kWindowSize);
-                const float wf = windowPos - (float) wi;
-                const float wv = window[(size_t) wi] +
-                                 (window[(size_t) wi1] - window[(size_t) wi]) * wf;
+                const int windowIndex = (int) windowPos;
+                const int windowIndex1 = std::min(windowIndex + 1, kWindowSize);
+                const float wf = windowPos - (float) windowIndex;
+                const float wv = window[(size_t) windowIndex] +
+                                 (window[(size_t) windowIndex1] - window[(size_t) windowIndex]) * wf;
                 const size_t si = (size_t) ((s + k) & mask);
                 if (slotEpoch[si] != generation) {
                     acc[si] = 0.0f;
