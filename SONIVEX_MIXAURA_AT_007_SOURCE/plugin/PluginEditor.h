@@ -80,6 +80,8 @@ private:
     double nextBlinkMs = 0.0, blinkStartMs = -1.0;
     bool pendingDoubleBlink = false;
     float blinkCloseMs = 110.0f, blinkOpenMs = 190.0f;
+    float gazeX = 0.0f, gazeY = 0.0f, gazeTX = 0.0f, gazeTY = 0.0f;
+    double nextGazeMs = 0.0;
 
     juce::Rectangle<float> dialArea, graphArea, meterArea;
     static constexpr int kHistory = 240;
