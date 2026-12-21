@@ -26,7 +26,7 @@ void TuneEngine::prepare(double sampleRate, QualityMode q) {
     for (auto& s : shifters) s.allocate(nextPow2(cap * 8), cap);
     keyDetector.prepare(sr);
     fastCoef = coefForMs(5.0f);
-    periodCoef = coefForMs(2.0f);
+    periodCoef = coefForMs(8.0f);
     bypassCoef = coefForMs(20.0f);
     setQuality(q);
 }
@@ -76,7 +76,7 @@ int TuneEngine::chooseTarget(float midi, uint16_t mask) const {
     // Histerese de 15 cents: nao alterna entre duas notas quando a voz fica no meio.
     if (currentTarget >= 0 && isAllowed(mask, currentTarget)) {
         const float curDist = std::abs(midi - (float) currentTarget);
-        if (curDist < 1.0f && curDist < bestDist + 0.15f) return currentTarget;
+        if (curDist < 1.0f && curDist < bestDist + 0.25f) return currentTarget;
     }
     return best;
 }
@@ -124,7 +124,7 @@ void TuneEngine::applyControl(const PitchDetector::Result& r) {
         // acompanhar mudancas de nota. O residuo controla o Natural Vibrato.
         const float centreHz = hard ? 18.0f : 3.0f;
         const float centreCoef = 1.0f - std::exp(-6.2831853f * centreHz * hopSec);
-        if (!wasVoiced || std::abs(m - centre) > 0.8f) centre = m; else centre += (m - centre) * centreCoef;
+        if (!wasVoiced) centre = m; else centre += (m - centre) * centreCoef;
         const float vib = m - centre;
         unvoicedSec = 0.0f;
         wasVoiced = true;
@@ -148,9 +148,10 @@ void TuneEngine::applyControl(const PitchDetector::Result& r) {
                 const float s = std::clamp((sustainSec - 0.12f) / 0.3f, 0.0f, 1.0f);
                 retune += params.humanize * s * 400.0f;
             }
-            // 0.1 ms permite o efeito de quantizacao instantanea pedido para hard tune;
-            // a suavizacao continua limitada e nao depende de clipping/saturacao.
-            retuneCoef = coefForMs(std::max(retune, 0.1f));
+            // Mesmo em Hard Tune, transicoes sub-amostra criam descontinuidades
+            // no trem de graos PSOLA. O limite por amostra em process() completa
+            // esta protecao contra estalos e metalizacao.
+            retuneCoef = coefForMs(std::max(retune, hard ? 4.0f : 6.0f));
         }
         targetPeriod = r.periodSamples;
         telemetry.inputMidi.store(m);
@@ -193,7 +194,12 @@ void TuneEngine::process(float* const* channels, int numChannels, int numSamples
         ++aw;
         if (++hopCounter >= hop) { hopCounter = 0; analyseHop(); }
 
-        shiftSlow += (desiredShift - shiftSlow) * retuneCoef;
+        // Limita a velocidade da correcao em semitons/segundo. O coeficiente
+        // exponencial sozinho permitia saltos quase instantaneos com Retune=0,
+        // modulando a distancia entre graos e produzindo estalos/metalizacao.
+        const float maxSlew = (params.mode == CorrectionMode::HardTune ? 90.0f : 36.0f) / (float) sr;
+        const float requestedStep = (desiredShift - shiftSlow) * retuneCoef;
+        shiftSlow += std::clamp(requestedStep, -maxSlew, maxSlew);
         vibTerm += (desiredVib - vibTerm) * fastCoef;
         period += (targetPeriod - period) * periodCoef;
         // Auto-Key mantém o sinal seco até o usuário confirmar a escala detectada.
