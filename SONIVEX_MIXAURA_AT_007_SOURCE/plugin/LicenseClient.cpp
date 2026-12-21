@@ -67,13 +67,11 @@ bool postJsonToPanel(const std::string& body, std::string& response) {
 
     WinHttpSetTimeouts(session.value, 2000, 2000, 2000, 2000);
 
-    const std::wstring host(kPanelHost, kPanelHost + std::strlen(kPanelHost));
-    WinHandle connection(WinHttpConnect(session.value, host.c_str(),
+    WinHandle connection(WinHttpConnect(session.value, L"7rkslqz24g.zite.so",
                                         INTERNET_DEFAULT_HTTPS_PORT, 0));
     if (connection.value == nullptr) return false;
 
-    const std::wstring path(kPanelPath, kPanelPath + std::strlen(kPanelPath));
-    WinHandle request(WinHttpOpenRequest(connection.value, L"POST", path.c_str(),
+    WinHandle request(WinHttpOpenRequest(connection.value, L"POST", L"/api/v2/universal",
                                          nullptr, WINHTTP_NO_REFERER,
                                          WINHTTP_DEFAULT_ACCEPT_TYPES,
                                          WINHTTP_FLAG_SECURE));
