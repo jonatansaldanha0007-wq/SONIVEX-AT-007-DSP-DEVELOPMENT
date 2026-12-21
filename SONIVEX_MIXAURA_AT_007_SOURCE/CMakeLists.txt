@@ -8,14 +8,24 @@ option(MIXAURA_BUILD_PLUGIN "Build the JUCE VST3/Standalone plugin" ON)
 option(MIXAURA_ENABLE_SLOW_TESTS "Register the exhaustive EngineTests suite with CTest" OFF)
 
 if(MIXAURA_BUILD_PLUGIN)
+    include(FetchContent)
+
     # JUCE 8: use -DJUCE_DIR=/path/to/JUCE for a local copy; otherwise FetchContent.
     if(DEFINED JUCE_DIR)
         add_subdirectory(${JUCE_DIR} JUCE)
     else()
-        include(FetchContent)
         FetchContent_Declare(JUCE GIT_REPOSITORY https://github.com/juce-framework/JUCE.git GIT_TAG 8.0.4)
         FetchContent_MakeAvailable(JUCE)
     endif()
+
+    # libsodium supplies Ed25519 verification and SHA-256 for the signed universal license API.
+    FetchContent_Declare(Sodium
+        GIT_REPOSITORY https://github.com/robinlinden/libsodium-cmake.git
+        GIT_TAG cfebfd3da486d5a86c644c8b47067e5411c7599c
+        GIT_SUBMODULES libsodium
+        GIT_SUBMODULES_RECURSE TRUE)
+    set(SODIUM_DISABLE_TESTS ON CACHE BOOL "" FORCE)
+    FetchContent_MakeAvailable(Sodium)
 endif()
 
 # Motor DSP (C++ puro, sem JUCE)
@@ -43,16 +53,21 @@ juce_add_plugin(MixAuraAutoTune007
 
 juce_add_binary_data(MixAuraAssets SOURCES plugin/Assets/dragon_eye.png)
 
-target_sources(MixAuraAutoTune007 PRIVATE plugin/PluginProcessor.cpp plugin/PluginEditor.cpp)
+target_sources(MixAuraAutoTune007 PRIVATE plugin/PluginProcessor.cpp plugin/PluginEditor.cpp plugin/LicenseClient.cpp)
 target_include_directories(MixAuraAutoTune007 PRIVATE plugin)
 target_compile_definitions(MixAuraAutoTune007 PUBLIC
-    JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0 JUCE_USE_MP3AUDIOFORMAT=1 JUCE_VST3_CAN_REPLACE_VST2=0 JUCE_DISPLAY_SPLASH_SCREEN=0)
+    JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0 JUCE_USE_MP3AUDIOFORMAT=1 JUCE_VST3_CAN_REPLACE_VST2=0)
 if(WIN32)
+    target_compile_definitions(MixAuraAutoTune007 PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
 endif()
 
 target_link_libraries(MixAuraAutoTune007
-    PRIVATE mixaura_engine MixAuraAssets juce::juce_audio_utils
+    PRIVATE mixaura_engine MixAuraAssets sodium juce::juce_audio_utils
     PUBLIC juce::juce_recommended_config_flags juce::juce_recommended_lto_flags juce::juce_recommended_warning_flags)
+
+if(WIN32)
+    target_link_libraries(MixAuraAutoTune007 PRIVATE winhttp crypt32)
+endif()
 
 endif()
 
