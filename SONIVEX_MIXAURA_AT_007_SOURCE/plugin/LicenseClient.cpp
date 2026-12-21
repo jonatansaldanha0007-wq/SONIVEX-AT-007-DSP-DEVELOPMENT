@@ -56,6 +56,23 @@ struct WinHandle {
     WinHandle& operator=(const WinHandle&) = delete;
 };
 
+struct DeviceIdentityMutex {
+    HANDLE handle = CreateMutexW(nullptr, FALSE, L"Local\\SONIVEX_Universal_DeviceId_Mutex");
+    bool acquired = false;
+    DeviceIdentityMutex() {
+        if (handle != nullptr) {
+            const DWORD result = WaitForSingleObject(handle, 5000);
+            acquired = result == WAIT_OBJECT_0 || result == WAIT_ABANDONED;
+        }
+    }
+    ~DeviceIdentityMutex() {
+        if (handle != nullptr) {
+            if (acquired) ReleaseMutex(handle);
+            CloseHandle(handle);
+        }
+    }
+};
+
 bool postJsonToPanel(const std::string& body, std::string& response) {
     WinHandle session(WinHttpOpen(L"SONIVEX MixAura AT 007/1.0",
                                   WINHTTP_ACCESS_TYPE_DEFAULT_PROXY,
@@ -195,6 +212,9 @@ void MixAuraLicenseClient::activate(const juce::String& gmail, const juce::Strin
 
 bool MixAuraLicenseClient::loadDeviceIdentity() {
 #if JUCE_WINDOWS
+    DeviceIdentityMutex identityLock;
+    if (!identityLock.acquired) return false;
+
     universalFolder = juce::File::getSpecialLocation(juce::File::userApplicationDataDirectory)
                           .getChildFile("SONIVEX").getChildFile("Universal");
     if (universalFolder.createDirectory().failed()) return false;
